@@ -383,3 +383,15 @@ Cancellation, consumed wake input, locks, greeter, native Overview modals, scene
 transitions and competing interactions discard the pending sequence. Existing
 touch cancellation lifecycle hooks also cancel trackpad navigation on seat pause,
 device removal and geometry/view changes. No new renderer or gesture dependency.
+
+## Planned Flatpak integration boundary
+
+Outpost owns the native Rust/GTK 4 management interface, policy presentation and
+Workspace-aware discovery/launch integration. Flatpak owns package transactions,
+dependency resolution and sandbox implementation. Package operations remain
+outside the compositor render loop. The existing Applications experience and
+shared design tokens remain authoritative. Installation scope, writable data,
+portal routing, activation and enterprise enforcement require an accepted
+architecture and integration proof in [the Flatpak gate](gates-todo/6.98-flatpak-application-management/GATE.md)
+before implementation; existing portal dependencies alone establish no such
+support. No host-launch fallback may silently bypass Workspace boundaries.

@@ -1,3 +1,27 @@
+# Flatpak application-management gate prepared
+
+Active gate: [Turnkey Flatpak application management](gates-todo/6.98-flatpak-application-management/GATE.md).
+Owner approved preparing the gate and clarified a Rust/GTK 4 interface inside
+Applications backed by Flatpak. Dedicated branch hdae/flatpak-application-management
+starts at origin/main 37f2f04 (merged RPM discovery PR #28). Earlier UX PR #27 is
+also merged; historical checkpoints below retain their original observations.
+
+Planning only: inspected package portal dependencies, supervisor environment and
+deferred portal/broker scope. Runtime implementation, installation and tests have
+not begun. Catalog defaults, install scope and update policy remain open at A.
+Next: owner reviews gate and resolves A decisions before architecture/proof
+execution. Stop after proof B and final acceptance D for human review. No push,
+deployment, merge or release performed in this preparation pass.
+
+Planning validation: required gate headings, all eight criterion-to-verification
+mappings, newly added documentation links and unique gate position passed;
+git diff --check passed. An initial whole-document link scan found an existing
+historical STATUS link to the old 6.57 todo path; unchanged and outside this pass.
+No runtime checks were run for this planning-only change.
+
+Active skill: .agents/skills/hdae-development/SKILL.md; required reference:
+references/hdae-method.md. Reload after context shift: required.
+
 # UX sprint published for review
 
 Published PR #27: https://github.com/gmkurtzer/outpost/pull/27

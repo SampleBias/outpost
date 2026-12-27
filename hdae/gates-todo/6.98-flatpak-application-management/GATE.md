@@ -1,0 +1,188 @@
+# Turnkey Flatpak application management
+
+## Source
+Owner requested native enterprise Flatpak support, clarified that turnkey means
+no terminal or manual service setup, and approved preparing an HDAE gate with a
+dedicated branch/PR and human checkpoints. The interface is Rust/GTK 4 inside
+Outpost's existing Applications experience; this is not a request to rewrite
+third-party applications. Gate preparation is authorized; implementation awaits
+architecture/policy alignment below.
+
+## Goal
+From a clean Outpost installation, a user can discover, install, launch, update,
+and remove a Flatpak application through native controls. Workspace boundaries
+and explicit administrator restrictions remain enforced, including outside the
+GUI. No developer setup or command-line repair is required for the normal path.
+
+## Approved scope
+- Prepare this gate, its ordered plan, evidence requirements and review points.
+- Planned implementation scope, subject to checkpoint A: Flatpak dependencies,
+  portal/session integration, native application management, launcher/rail
+  integration, local enterprise repository and update policy, documentation,
+  and clean-install validation.
+- Use Flatpak's existing backend; evaluate libflatpak and maintained Rust
+  bindings against the Rocky toolchain before selecting dependencies.
+- Preserve native GTK primitives, shared Outpost tokens and one application
+  discovery/launch path. No package operations in the compositor render loop.
+
+## Non-goals
+- Reimplementing Flatpak, OSTree, its dependency solver, or its sandbox.
+- Repackaging proprietary enterprise applications or promising universal app
+  compatibility; Windows compatibility and a web-app platform are separate work.
+- OS/RPM updates, driver installation, whole-system rollback, remote desktop
+  control, central fleet enrollment, or a general privileged command service.
+- Reactivating all deferred portal/device or central-management work implicitly.
+- Weakening Workspace isolation, applying upstream patches, or adding a second
+  application renderer. No automatic deployment, publication or release.
+
+## Dependencies and boundaries
+Build on merged native shell, Workspace supervisor, policy and RPM foundations.
+This follows login/session integration and precedes integrated-alpha acceptance.
+The RPM already requires xdg-desktop-portal and its GTK backend; the supervisor
+sets GTK_USE_PORTAL and its own XDG_DATA_DIRS. Neither establishes working
+Flatpak support or Workspace-safe portal routing.
+
+Deferred [application portals](../../gates-deferred/6.1-application-portals-devices/GATE.md)
+overlap file/media/capture mediation. Checkpoint A must identify the exact subset
+needed here and agree ownership before implementation. Any new privileged
+mechanism must be aligned with [the transaction broker](../7.1-privileged-transaction-broker/GATE.md),
+not bypass that gate's review. Reuse established platform services where they
+satisfy the contract. Deferred central policy distribution remains separate;
+this gate covers local enforcement of organization-provided configuration.
+
+## Ordered work and checkpoints
+1. **A — Architecture and policy.** Inspect installed Flatpak/portal versions,
+   public API/bindings, discovery and launch paths. Define installation scope,
+   repository defaults, update ownership, trust, storage, app identity, and
+   portal routing. Map Host Access, Sandboxed and Ephemeral behavior. Present
+   native UI journeys/mockups and dependency purpose/owner/update/removal costs.
+   Human acceptance required before integration code or product UI.
+2. **B — Integration proof.** In a disposable Rocky VM, run a deterministic
+   fixture app plus representative maintained apps through the real launcher.
+   Exercise two Workspaces, child processes, profile data, bus activation,
+   file grants, audio and screen sharing. Record precise versioned evidence,
+   gaps and feasible UI scope. Stop for owner demonstration/review before full
+   application-management implementation; do not present bypasses as support.
+3. **C — Turnkey implementation.** Package services/configuration, implement
+   asynchronous GTK management and policy handling, integrate exported icons
+   and desktop entries, transaction recovery, and native consent flows. Include
+   accessible loading/empty/offline/denied/error states and cancellation.
+4. **D — Clean-install acceptance.** Build RPMs, install in a fresh Rocky VM,
+   repeat complete GUI journeys and hostile/failure cases, test upgrading an
+   existing configuration, document operation and limits, then present a runnable
+   demonstration. Stop for owner visual/security acceptance; no automatic closure.
+
+## Completed work
+- [x] Record turnkey intent, native Rust/GTK interface and Flatpak backend split.
+- [x] Inspect existing portal packaging, supervisor environment and deferred gates.
+- [x] Prepare dedicated branch, acceptance matrix and human review boundaries.
+
+## Remaining work
+- [ ] Resolve checkpoint A decisions and obtain implementation authorization.
+- [ ] B: integration proof and owner review (AC1–AC5, AC8).
+- [ ] C: package/bootstrap and app discovery (AC1, AC2, AC8).
+- [ ] C: native transaction UI, policy and recovery (AC2, AC5–AC7).
+- [ ] D: clean/upgrade installation, documentation, regression evidence and
+  human acceptance (all criteria).
+
+## Acceptance criteria
+- **AC1 Bootstrap:** a freshly installed Outpost RPM provides the approved
+  Flatpak/portal setup and catalog without terminal steps; first launch works
+  after login/reboot. Missing network produces a truthful recoverable state.
+- **AC2 Lifecycle:** search/details disclose origin and installation scope;
+  install, launch, update and remove complete with correct progress/outcome.
+  Launcher and individual rail windows reflect actual installed/running state.
+- **AC3 Isolation:** launches, descendants and activation remain attributable
+  to the selected Workspace. Independent isolated Workspaces cannot silently
+  share profiles, credentials, files or grants. Explicit shares work only as
+  allowed. Ephemeral writable state disappears at teardown; Host Access
+  semantics remain explicit. Sharing immutable package payloads does not imply
+  sharing writable application data.
+- **AC4 Integration:** file open/save, URI opening, notifications, audio and
+  screen sharing work in the agreed supported matrix through appropriate
+  platform integration. User cancellation/denial is effective. A capture cannot
+  silently include another Workspace or reveal protected login/lock content.
+- **AC5 Enterprise authority:** approved repositories, application restrictions,
+  installation scope and update controls are enforced through all supported
+  entry points, including direct Flatpak commands. A default remains editable
+  unless explicitly restricted. Origin/trust changes require appropriate consent;
+  policy denial identifies its source. No GUI-only enforcement claim.
+- **AC6 Recovery:** cancellation, connection loss, unavailable remote, invalid
+  signatures, low disk space, concurrent transactions and process restart do
+  not produce false success, corrupt installed state, or leave unrecoverable UI.
+  Removing software has explicit data-retention behavior and cannot silently
+  delete another Workspace's data.
+- **AC7 Native experience/performance:** GTK controls provide keyboard/focus and
+  accessible names, responsive layouts and consistent Outpost styling. Downloads,
+  catalog refresh and transactions do not block input/rendering. Closed/idle UI
+  has no busy polling. Record budgets at A and measured results at D.
+- **AC8 Compatibility/documentation:** existing non-Flatpak apps, Workspace
+  restrictions and user configuration still work. User/admin/developer docs
+  explain scope, repositories, policy, updates, recovery and tested limitations.
+  Reproducible build/install instructions include exact package/app versions.
+
+## Verification plan
+All runtime verification is planned, not yet run. At A record exact commands,
+fixture identities and approved app/version matrix; permanent regression tests
+belong in tests/ and component crates, with reusable harnesses in tools/.
+
+| Criteria | Reproducible verification and expected result |
+| --- | --- |
+| AC1 | Fresh Rocky ARM64 RPM-install VM with no Flatpak/user setup; login, open Applications, install and launch fixture using GUI. Inventory required RPMs/services and reboot; no manual fix and catalog/launch remain usable. Repeat offline; visible retry with no hang. |
+| AC2 | Controlled test remote with fixture versions v1/v2. Drive native pointer/keyboard install/update/remove; compare Flatpak ref/commit inventory, launcher entries and WindowIds after each step. Restart UI; progress/outcome match backend state. |
+| AC3 | Launch same app in two isolated Workspaces, write distinct sentinel profiles/files, attempt cross-access and cross-activation, inspect process ancestry/namespaces and portal grants. Denied accesses fail; approved shares work. Close/recreate Ephemeral and verify sentinels gone. Test helper/bus activation and teardown. |
+| AC4 | Fixture invokes each required integration; assert successful scoped result, cancellation and denial. Capture distinctive content in two Workspaces and lock during capture; inspect stream for forbidden content and verify approved stop/cover behavior. Human audio/visual review supplements protocol assertions. |
+| AC5 | Table-driven policy fixtures for absent/default/restrictive/invalid policy, user/system scope and allowed/blocked remotes/apps. Exercise GUI and direct commands; compare exact allow/deny outcomes. Attempt alternate remotes/local refs and changed permissions; no restricted-action bypass. |
+| AC6 | Controlled remote/failure harness interrupts downloads, rejects signature, exhausts a bounded test filesystem, cancels/restarts clients and overlaps transactions. Inspect installed commits/data and reconcile after restart; expected atomic/consistent state, visible error and successful retry. |
+| AC7 | Native GTK keyboard/pointer/accessibility journeys at supported scales; measure first/cached catalog load, input responsiveness, RSS/CPU/wakeups idle and during transactions against A budgets. Owner reviews screenshots and live demo. |
+| AC8 | Run affected crate tests/Clippy, make rpm-check and documented clean RPM install/upgrade workflow; rerun existing app launch/isolation regression journeys. Compare preserved configuration and audit docs against demonstrated commands. |
+
+Public repositories can change; controlled fixtures establish deterministic
+behavior, while pinned real-app smoke tests establish representative compatibility.
+External availability, proprietary authentication and hardware-only checks must
+be recorded as limitations rather than inferred passes. No real enterprise
+credentials or user data are required for fixture tests.
+
+## Evidence
+Planning only: existing packaging portal dependencies and supervisor environment
+inspected. No Flatpak compatibility, policy, portal isolation or clean-install
+runtime result is claimed. Planning validation is recorded in STATUS.md.
+
+## Decisions and limitations
+Confirmed: turnkey support; Rust/GTK 4 interface in Applications; Flatpak backend;
+shared native design system; dedicated branch/PR; human proof and final review.
+
+Open for checkpoint A (proposals, not implemented defaults):
+- Catalog: recommend Flathub available by default on unmanaged systems, with
+  organization-owned repository replacement/restriction on managed systems.
+- Scope: recommend per-user self-service and administrator-managed system-wide
+  installs, with separately isolated writable data per isolated Workspace.
+- Updates: decide notification/automatic behavior, scheduling, user postponement,
+  administrator restrictions and handling of changed permissions/running apps.
+- Decide removal/data retention UX, authenticated enterprise remote support,
+  approved real-app matrix and the minimum portal subset. Screen sharing is
+  part of turnkey acceptance, not silently dropped if the existing backend is
+  insufficient. Broader device/remote-control portals remain separately deferred.
+- Prove Flatpak helper/bus activation and nested sandbox compatibility without
+  weakening existing OS/container protections; incompatibility blocks B.
+
+## Delivery strategy
+- Working branch: hdae/flatpak-application-management, from origin/main 37f2f04.
+- Intended base: main.
+- Pull request: intended; no publication, merge or release in gate preparation.
+- Planned signed commits: gate/architecture decisions; deterministic integration
+  harness and evidence; package/session integration; Workspace-safe launching;
+  native catalog/transactions; enterprise enforcement/recovery; documentation
+  and clean-install acceptance evidence. Keep each coherent/testable.
+- Actual commits: preparation commit in branch history; implementation pending.
+
+## Review policy and outcome
+Owner approved gate preparation and dedicated branch/PR intent. No automatic
+closure or batch execution. A resolves product/security choices before code;
+B requires owner review before C; D requires final live review and acceptance.
+Current outcome: prepared for alignment, not implemented or passed.
+
+Active skill: .agents/skills/hdae-development/SKILL.md. Reload it, its required
+reference and authoritative project checkpoint after every context shift.
+Exact next action: review this gate and resolve A's catalog, scope and update
+choices with the owner, then authorize the architecture/proof phase explicitly.
