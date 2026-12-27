@@ -1,15 +1,18 @@
-# Category visibility correction ready for deployment
+# Category visibility correction deployed
 
-Owner reported Utilities appeared unresponsive. Category results were appended
-below its last tile row without bringing them into view. The existing native
-scroll path now reveals the result heading after layout on explicit category
-selection. A last-row viewport regression and both native GTK journeys pass;
-62 portable shell tests and strict Clippy pass. Next: signed correction and
-standard review VM deployment. Existing configurations/apps remain intact.
+Utilities expanded outside the viewport. Explicit category selection now brings
+its result heading and first apps into view after native GTK layout. The last-row
+visibility regression and both GTK journeys pass, as do 62 portable shell tests
+and strict Clippy. Source correction: 1004f87 on hdae/flatpak-application-management.
 
-Gate 6.98 stays open for owner UI review and remaining B/D criteria. Same branch.
-Active skill: .agents/skills/hdae-development/SKILL.md; reload full skill,
-reference and authoritative checkpoint after context shifts.
+Standard RPM deployment installed `outpost-0.1.0-0.1.git1004f876dd21.el10.aarch64`
+on VM 2222. Package integrity passes, OLM is active, and running greeter identity
+matches the installed executable. Temporary build settings removed. Matching
+RPMs, capture, regression and deployment logs retained under
+`.cache/outpost-rpm/category-scroll/`. VM is back at login; next: owner retries
+Discover > Utilities. Gate 6.98 remains open/partial for remaining B/D criteria.
+No push, merge or closure. Active skill: .agents/skills/hdae-development/SKILL.md;
+reload skill, required reference and authoritative checkpoint after context shifts.
 
 # Applications refinement deployed for owner review
 

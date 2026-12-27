@@ -457,3 +457,10 @@ range. Search/sort do not force this movement. A native last-row viewport
 regression reproduces hidden results and passes with the correction, alongside
 the existing two GTK journeys, 62 portable tests and strict Clippy. Deploy through
 the existing review workflow, then return to owner review; no gate closure.
+
+
+Category correction 1004f87 is deployed to VM 2222 as RPM
+`0.1.0-0.1.git1004f876dd21.el10.aarch64`. RPM integrity, OLM health and running
+greeter identity pass. Last-row result visibility has native regression and
+capture evidence under `.cache/outpost-rpm/category-scroll/`. Existing user
+configuration retained. Next: owner retries Utilities after login; gate stays open.
