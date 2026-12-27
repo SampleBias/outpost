@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+pub mod flatpak;
 pub mod idle;
 pub mod shortcuts;
 

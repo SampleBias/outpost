@@ -122,6 +122,25 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 }
                 children.push(child);
             }
+            SupervisorRequest::LaunchFlatpak(request) => {
+                let socket = received
+                    .wayland_socket
+                    .ok_or("Flatpak launch omitted Wayland socket")?;
+                set_close_on_exec(socket.as_raw_fd())?;
+                let mut command = Command::new("flatpak");
+                command
+                    .arg("run")
+                    .arg(format!("--{}", request.scope))
+                    .arg(&request.reference);
+                children.push(spawn_path_command(
+                    command,
+                    policy.profile().is_disposable(),
+                    request.application_scale_percent,
+                    request.appearance,
+                    socket.as_raw_fd(),
+                    wayland_display.as_deref(),
+                )?);
+            }
             SupervisorRequest::LaunchDesktop(request) => {
                 launch_sequence = launch_sequence.wrapping_add(1);
                 if !outpost_desktop_application_is_installed(&request.application_id) {
@@ -541,6 +560,12 @@ fn spawn_path_command(
     if private_runtime {
         command.env("GSETTINGS_BACKEND", "keyfile");
     }
+    // Flatpak owns the nested sandbox's descriptors. Its Wayland permission
+    // exposes the existing Workspace-named socket; do not pass an invalid fd.
+    if command.get_program() == "flatpak" {
+        command.env_remove("WAYLAND_SOCKET");
+    }
+
     command
         .process_group(0)
         .stdin(Stdio::null())

@@ -51,7 +51,8 @@ use outpost_platform::{
 };
 use outpost_workspace::{
     ApplicationAppearance, ApplicationLaunch as SupervisorApplication, DesktopLaunchRequest,
-    LaunchRequest, OpenPathRequest, OpenPathUsingRequest, OpenPathWithRequest, WorkspaceSupervisor,
+    FlatpakLaunchRequest, LaunchRequest, OpenPathRequest, OpenPathUsingRequest,
+    OpenPathWithRequest, WorkspaceSupervisor,
     file_service::{FileQuery, FileQueryKind, decode_hex},
 };
 use smithay::{
@@ -7094,6 +7095,16 @@ impl State {
                         format!("{} could not be opened: {error}", application.label())
                     })
             }
+            ["v1", "launch-flatpak", workspace, scope, reference] => {
+                let index = parse_workspace(workspace, self.workspace_models.len())
+                    .filter(|i| self.workspace_active[*i])
+                    .ok_or_else(|| "That Workspace is not available.".to_owned())?;
+                if requesting_workspace != Some(index) {
+                    return Err("Applications belong to another Workspace context.".to_owned());
+                }
+                self.launch_flatpak_application(index, scope, reference)
+                    .map_err(|e| format!("Application could not be opened: {e}"))
+            }
             ["v1", "launch-desktop", workspace, application_id] => {
                 let Some(index) = parse_workspace(workspace, self.workspace_models.len())
                     .filter(|index| self.workspace_active[*index])
@@ -7280,6 +7291,38 @@ impl State {
             .as_ref()
             .ok_or_else(|| io::Error::other("Workspace supervisor is not running"))?;
         supervisor.launch_desktop(request, client_stream.as_raw_fd())
+    }
+
+    fn launch_flatpak_application(
+        &mut self,
+        workspace: usize,
+        scope: &str,
+        reference: &str,
+    ) -> io::Result<()> {
+        let (server_stream, client_stream) = UnixStream::pair()?;
+        fcntl_setfd(&client_stream, FdFlags::empty())?;
+        let client = self.display_handle.insert_client(
+            server_stream,
+            Arc::new(WaylandClientState {
+                compositor_state: CompositorClientState::default(),
+                disconnected_clients: self.disconnected_clients.clone(),
+            }),
+        )?;
+        self.client_workspaces.insert(client.id(), workspace);
+        let request = FlatpakLaunchRequest::new(
+            scope.to_owned(),
+            reference.to_owned(),
+            self.preferences.application_scale_percent,
+            match self.preferences.appearance_for(workspace) {
+                AppearanceMode::Dark => ApplicationAppearance::Dark,
+                AppearanceMode::Light => ApplicationAppearance::Light,
+            },
+        )
+        .map_err(io::Error::other)?;
+        let supervisor = self.workspace_supervisors[workspace]
+            .as_ref()
+            .ok_or_else(|| io::Error::other("Workspace supervisor is not running"))?;
+        supervisor.launch_flatpak(request, client_stream.as_raw_fd())
     }
 
     fn open_workspace_path(&mut self, workspace: usize, path: Vec<u8>) -> io::Result<()> {

@@ -423,3 +423,22 @@ that staged installation path; writable application data stays in the private
 home. This shares package availability, not an installation-management service.
 The normal host user remains the installation owner; inventory, transaction and
 launch UI integration still belongs to the open Flatpak gate.
+
+The native application manager now uses an on-demand, unprivileged
+`outpost-flatpak` worker linked to pristine libflatpak 0.7.0. Its GLib 0.21
+stays outside the GTK shell's GLib 0.22 process. Direct inherited pipes carry
+versioned, bounded records, progress and explicit consent/cancellation; there
+is no public worker socket or shell command evaluation. Flatpak owns dependency
+resolution, signatures and transactions. quick-xml 0.41.0 parses bounded AppStream
+catalogs; GIO handles gzip. Outpost integration maintainers own updates to these
+pinned adapters and lockfiles. Removing the adapters removes native management,
+not the existing application renderer or Workspace supervisor. The bundled Flathub
+repository descriptor comes from https://dl.flathub.org/repo/flathub.flatpakrepo;
+its signing key is used through Flatpak's normal signature verification.
+
+A validated installation scope and full application ref reach the existing
+supervisor. Flatpak uses the existing Workspace-named Wayland socket; compositor
+attribution still requires the connecting process's supervisor ancestry. The
+session user creates the empty account store before private Workspace setup,
+allowing later installs to appear through the existing read-only mount. No
+host-launch fallback or document-portal privilege change is introduced here.
