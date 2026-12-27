@@ -1,3 +1,26 @@
+# Flatpak B: document feasibility passes; isolation follow-up needs direction
+
+Approved trusted startup now has real document-grant evidence in two concurrent
+Sandboxed and Ephemeral Workspaces, repeated after teardown. Apps retain root
+blocking, zero effective capabilities and no fuse device. Locked build and Clippy
+pass. This is gate-only proof code, not product integration or deployment.
+
+A separate local-caller check failed; an unchanged-launcher/no-Flatpak control
+reproduced the same pre-existing boundary failure. Detailed evidence is retained
+outside Git at /tmp/outpost-flatpak-private-review for private review. A service-
+group experiment did not solve it and was removed. Do not promote the proof as safe.
+
+Proposed corrective scope/branch/review boundaries:
+[gates-todo/6.98-flatpak-application-management/evidence/isolation-followup.md](gates-todo/6.98-flatpak-application-management/evidence/isolation-followup.md).
+Owner authorized corrective gate/architecture preparation and explicitly kept it
+on this branch. Implementation still awaits architecture review. Keep Flatpak B/AC3
+partial; next action is prepare that review. No upstream
+patch, runtime replacement, production deployment or publication. The retained
+review VM on 2222 is unchanged; disposable 2224 is shut down and its overlay was removed after evidence retrieval.
+
+Active skill: .agents/skills/hdae-development/SKILL.md. Reload the complete skill,
+required reference and authoritative project files after every context shift.
+
 # Flatpak B partial: real lifecycle passed; portal topology needs adjustment
 
 Owner explicitly deferred/rejected layout and authorized functional work first.

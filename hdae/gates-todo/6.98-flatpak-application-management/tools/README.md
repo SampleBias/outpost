@@ -44,3 +44,32 @@ Verified: both locked builds, API execution, five native page captures, Rust for
 Not verified: real package transactions, portal routes, isolation, accessibility,
 responsive layouts, performance budgets or production installation. See the architecture
 proposal for B's required proof. Production tokens are reused without modification.
+
+## B document feasibility (not production integration)
+
+The portal probe is disposable Rocky ARM64 VM/root-only. It uses fixed UID 1000,
+fixed fixture paths and the production isolation crate, but is NOT an installed
+privileged helper and does not validate production session authorization. Its
+functional matrix passes; a separate local-caller security check is unresolved.
+Do not install this probe or treat it as a safe portal deployment.
+
+Build with:
+
+```sh
+cargo build --locked --manifest-path hdae/gates-todo/6.98-flatpak-application-management/tools/portal-probe/Cargo.toml
+```
+Stage the binary as `/opt/outpost-flatpak-proof/portal-probe` and
+`check-documents.py` alongside it, root-owned. Build the signed fixture using
+`build-fixture.sh /tmp/portal-fixture v1`; install its app/runtime into the
+user-owned `FLATPAK_USER_DIR=/opt/outpost-flatpak-proof/installation` with
+`flatpak remote-add --user --gpg-import=/tmp/portal-fixture/public.gpg proof
+/tmp/portal-fixture/repo` and `flatpak install --user -y proof org.outpost.Proof`.
+Create `/home/outpost/host-only.txt` as the unshared host sentinel. Then run
+`sudo python3 .../tools/check-portal-workspaces.py` in the disposable VM.
+
+Expected: eight Workspace PASS lines, plus four concurrent-domain/restart PASS
+lines. Any failure exits nonzero. Per-command and coordination timeouts bound the
+checks; child process trees die with their private PID namespace. The fixture's
+`read PATH` command exercises real Flatpak document access. No GUI chooser,
+ScreenCast, lock integration or comprehensive malicious-caller proof is claimed.
+See `evidence/functional-proof.md` and `evidence/isolation-followup.md`.

@@ -108,3 +108,41 @@ B: trusted portal topology, real browser/document editor, actual compositor laun
 concurrent isolation/activation, audio and capture. C: real searchable AppStream UI,
 install/update/remove controls and recovery, package bootstrap. D: fresh install,
 upgrade, accessibility/performance and owner visual review. None is silently passed.
+
+## Approved scoped startup experiment
+
+Owner approved the trusted Workspace-scoped service direction after explanation.
+A separate disposable Rocky VM ran `tools/portal-probe`, linked to the unchanged
+production isolation crate. No product launcher, supervisor or installed desktop
+was modified. The test uses a private session bus, upstream permission store and
+upstream document portal. Before any application starts, trusted setup temporarily
+provides a private fuse node. After the document mount is ready it removes that
+node, restores read-only device-mount flags where required, and applies the existing
+root-blocked application privilege finalization. Portal helpers retain their
+upstream mount lifecycle; this is not a production service security design.
+
+[Document matrix](portal-documents.log): two simultaneous Workspaces with the same
+Flatpak app ID, for both Sandboxed and Ephemeral, repeated after teardown:
+- real granted file reads succeed through the mounted document path;
+- the other isolated Workspace's document path is unavailable;
+- document revocation makes subsequent app reads fail;
+- application NO_NEW_PRIVS=1, effective capabilities=0 and /dev/fuse absent;
+- unshared host-home sentinel absent; recreated private source files absent;
+- exported paths do not appear in the host runtime after exit.
+
+The probe's locked Rocky build and Clippy with warnings denied pass. These eight
+Workspace runs establish FUSE feasibility, not full B security or graphical support.
+A trusted-startup remount attempt initially failed with EBUSY; restoring per-mount
+read-only flags with a bind remount, instead of changing the live superblock, fixes
+that setup step without altering application-visible restrictions.
+
+A separate local-caller check failed and a no-Flatpak control reproduced it with
+unchanged production launcher code. Detailed reproduction remains outside Git for
+private review. The attempted service-group variation was not a working solution.
+[Proposed corrective checkpoint](isolation-followup.md) records the recommended
+scope and review boundary. AC3/B remains partial and production integration is
+paused for that decision; this does not mean Flatpak requires root-enabled apps.
+
+[Lifecycle regression](portal-lifecycle-regression.log) also passes after adding the
+fixture document-reader command: signed discovery, cancel, install/run, update,
+retained data, remove/reinstall and unavailable-remote handling.

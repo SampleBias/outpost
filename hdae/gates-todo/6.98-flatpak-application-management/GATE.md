@@ -85,7 +85,8 @@ this gate covers local enforcement of organization-provided configuration.
 ## Remaining work
 - [x] Record functionality-first authorization and open installation scope.
 - [x] Prove real signed-remote lifecycle and initial nested Workspace execution.
-- [ ] Resolve scoped document-portal startup before claiming B integration.
+- [x] Prove scoped document-portal startup and functional grants in isolated profiles.
+- [ ] Resolve the pre-existing local-caller isolation finding before product integration.
 - [ ] B: integration proof and owner review (AC1–AC5, AC8).
 - [ ] C: package/bootstrap and app discovery (AC1, AC2, AC8).
 - [ ] C: native transaction UI, policy and recovery (AC2, AC5–AC7).
@@ -206,8 +207,10 @@ namespace execution have evidence; document-portal startup fails in private devi
 
 Active skill: .agents/skills/hdae-development/SKILL.md. Reload it, its required
 reference and authoritative project checkpoint after every context shift.
-Exact next action: review the scoped document-portal lifecycle adjustment in
-evidence/functional-proof.md, then complete B portal/real-app proof. The visual
+Owner approved the scoped document-portal lifecycle adjustment after explanation.
+Scoped startup and functional document checks now pass; a separate local-caller
+control found a pre-existing Workspace boundary failure. Exact next action: owner
+review of evidence/isolation-followup.md before corrective work. B/AC3 remains partial. The visual
 layout is rejected; standard GTK titlebar correction is deployed.
 Catalog, installation, update and data-retention defaults are approved; do not
 ask for those decisions again.

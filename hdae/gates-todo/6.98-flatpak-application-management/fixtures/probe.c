@@ -8,6 +8,13 @@
 #define VERSION "v1"
 #endif
 int main(int argc, char **argv) {
+    if (argc == 3 && !strcmp(argv[1], "read")) {
+        char contents[256];
+        FILE *f = fopen(argv[2], "r");
+        if (!f) { perror("read document"); return 5; }
+        if (!fgets(contents, sizeof(contents), f)) { fclose(f); return 6; }
+        fclose(f); printf("document=%s", contents); return 0;
+    }
     const char *data = getenv("XDG_DATA_HOME");
     if (!data) return 2;
     char path[4096];
