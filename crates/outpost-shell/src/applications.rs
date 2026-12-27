@@ -500,7 +500,10 @@ impl State {
         let filtered: Vec<App> = all
             .iter()
             .filter(|a| {
-                a.matches(&query) && (selected == "All categories" || a.category() == selected)
+                a.matches(&query)
+                    && (!query.is_empty()
+                        || selected == "All categories"
+                        || a.category() == selected)
             })
             .cloned()
             .collect();
@@ -1242,6 +1245,7 @@ mod tests {
         );
         settle();
         capture(&window, "discover");
+        *s.category.borrow_mut() = "Games".into();
         search.set_text("App149");
         settle();
         let widgets = descendants(s.content.upcast_ref());
