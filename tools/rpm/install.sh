@@ -40,3 +40,6 @@ install -m 0644 platform/login-manager/outpost-greeter.pam "$DESTDIR/etc/pam.d/o
 install -m 0644 platform/login-manager/outpost-login-manager.service "$DESTDIR/usr/lib/systemd/system/"
 install -m 0644 platform/login-manager/selinux/outpost-login-manager.fc platform/login-manager/selinux/outpost_login_manager.te platform/login-manager/selinux/outpost_login_manager.if "$DESTDIR/usr/share/outpost/selinux/"
 install -m 0755 platform/login-manager/selinux/install-contexts.sh "$DESTDIR/usr/share/outpost/selinux/"
+
+install -d "$DESTDIR/usr/lib/systemd/system/systemd-suspend.service.d"
+install -m 0644 platform/login-manager/50-outpost-sleep.conf "$DESTDIR/usr/lib/systemd/system/systemd-suspend.service.d/"

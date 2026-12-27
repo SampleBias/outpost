@@ -107,6 +107,7 @@ systemctl daemon-reload >/dev/null 2>&1 || :
 /usr/share/wayland-sessions/outpost.desktop
 /usr/share/xdg-desktop-portal/outpost-portals.conf
 /usr/lib/systemd/system/outpost-login-manager.service
+/usr/lib/systemd/system/systemd-suspend.service.d/50-outpost-sleep.conf
 %dir /etc/outpost
 %config(noreplace) /etc/outpost/login-manager.conf
 %config(noreplace) /etc/pam.d/outpost

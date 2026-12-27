@@ -33,6 +33,7 @@ case "$(uname -s)" in
     *) test -x "$work/root/usr/local/bin/outpost-workspace-launcher" ;;
 esac
 test -x "$work/root/usr/local/sbin/outpost-login-manager"
+grep -Fxq 'ExecStartPre=/usr/local/sbin/outpost-login-manager --prepare-sleep' "$work/root/usr/lib/systemd/system/systemd-suspend.service.d/50-outpost-sleep.conf"
 test -f "$work/root/usr/lib/systemd/system/outpost-login-manager.service"
 test -f "$work/root/etc/pam.d/outpost"
 test -f "$work/root/usr/share/outpost/backgrounds/frontier-signal.png"

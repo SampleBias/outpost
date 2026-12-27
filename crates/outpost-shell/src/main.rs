@@ -4205,6 +4205,7 @@ fn setting_dropdown_row_vec(
     for (index, (label, command, _)) in choices.into_iter().enumerate() {
         let label = label.to_owned();
         let option = Button::with_label(&label);
+        option.set_sensitive(!command.is_empty());
         option.add_css_class("outpost-dropdown-option");
         if index == selected {
             option.add_css_class("active");

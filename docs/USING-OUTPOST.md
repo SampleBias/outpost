@@ -85,6 +85,15 @@ sleep. Display sleep defaults to thirty minutes. Power controls system sleep,
 which defaults to Never on AC power or systems without a battery and ten
 minutes on battery.
 
+Power also offers **Sleep mode**: **Deep sleep** (the default), **Light sleep**,
+and **System default**. Hibernation is not offered. Unsupported modes are omitted,
+except an already selected unsupported mode remains visible but disabled with an
+explanation. Choose a supported mode to enable sleep on such a machine.
+Outpost reapplies the choice before each system suspend, including lid closure.
+If applying or verifying it fails, suspend is aborted. System default restores
+the kernel mode captured when the login manager first started; the snapshot
+survives login-manager restarts within its runtime-directory lifetime.
+
 Automatic system sleep locks first and honors operating-system inhibitors.
 Waking the display never unlocks the session. Administrators may require
 locking or impose maximum delays.

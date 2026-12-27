@@ -1,3 +1,28 @@
+# Sleep-mode preference implemented on the current branch
+
+Owner requested Global Settings → Power sleep-mode selection, Deep sleep as
+factory default, no hibernation, and reapplication before every suspend. Owner
+explicitly directed this bounded change onto the current Flatpak branch.
+
+Implemented shared typed/persisted settings, capability-filtered native dropdown,
+Power Actions authorization, and an OLM root-only preparation command installed
+as systemd-suspend.service ExecStartPre. It covers lid and idle requests, validates
+the active session and bounded owner-checked preferences, writes/verifies only
+mem_sleep, and aborts suspend on failure. The original mode is captured in OLM's
+root-owned runtime directory for System default. No new service or SELinux grants.
+User/admin documentation describes runtime lifetime and competing systemd policy.
+
+Evidence: platform tests 32+2 passed; Rocky login-manager tests 30+5 passed;
+strict matched-toolchain Linux OLM Clippy passed; native shell/compositor checks
+passed; compositor Power Actions regression passed; RPM staging/scriptlet checks
+passed. Host formatting and diff checks pass. Initial laptop build lacked devel
+headers; validation moved to the existing Rocky VM. Mixed distro/rustup compiler
+lint artifacts were resolved using a separate matched-toolchain lint cache.
+No product installation, desktop restart, actual sleep, or UI acceptance occurred.
+Next: owner-authorized deployment, then inspect Power dropdown and validate
+successive mode changes/lid sleep on hardware. Flatpak gate remains unchanged.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload after context shifts.
+
 # Applications experience mockups ready for review
 
 Owner confirmed the deployed game close-button fix, then requested investigation

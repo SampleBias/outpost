@@ -474,7 +474,7 @@ fn shell_command_capability(words: &[&str]) -> Option<WorkspaceCapability> {
         [
             "v1",
             "idle-setting",
-            "sleep-ac-seconds" | "sleep-battery-seconds" | "display-sleep-seconds",
+            "sleep-mode" | "sleep-ac-seconds" | "sleep-battery-seconds" | "display-sleep-seconds",
             _,
         ] => Some(WorkspaceCapability::PowerActions),
         ["v1", "idle-setting", ..] => Some(WorkspaceCapability::Keybindings),
@@ -6767,6 +6767,13 @@ impl State {
                 }
                 let mut settings = self.preferences.idle.clone();
                 settings.set(key, value).map_err(str::to_owned)?;
+                if *key == "sleep-mode"
+                    && !settings
+                        .sleep_mode
+                        .supported(&fs::read_to_string("/sys/power/mem_sleep").unwrap_or_default())
+                {
+                    return Err("Selected sleep mode is not supported by this system.".into());
+                }
                 if key.starts_with("hot-corner.")
                     && outpost_platform::idle::CornerAction::parse(value)
                         .is_some_and(|a| a.inhibits_saver())
@@ -15647,6 +15654,7 @@ mod tests {
         );
         assert_eq!(shell_command_capability(&["v1", "overview"]), None);
         for key in [
+            "sleep-mode",
             "display-sleep-seconds",
             "sleep-ac-seconds",
             "sleep-battery-seconds",

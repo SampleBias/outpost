@@ -200,6 +200,15 @@ while locked or in the greeter; no second rendering path or privileged broker
 is introduced. Sidebar panels leave the surrounding live Workspace undimmed;
 actual modal and security covers remain separate.
 
+Sleep-mode selection uses the existing global preference path and defaults to
+deep suspend; hibernation is excluded. OLM captures the initial kernel selection
+and the authenticated session's preference path in root-owned runtime records.
+A root-only OLM command runs as systemd-suspend.service ExecStartPre, validates
+that exact active session, reads bounded owner-checked preferences, and reapplies
+and verifies the selected mem_sleep value on each suspend, including lid events.
+Failed preparation aborts suspend and is journaled; no new service, client sysfs
+permission, shell evaluation, or general privileged command endpoint is added.
+
 Session-wide controls, including input, audio, host networking, display scaling,
 clock, power, notifications, accessibility, screensaver selection and lock timing,
 are owned by Overview System Settings. Workspace appearance, background, window
