@@ -15,6 +15,9 @@ and explicit administrator restrictions remain enforced, including outside the
 GUI. No developer setup or command-line repair is required for the normal path.
 
 ## Approved scope
+- Owner now directs functional work first; visual approval is explicitly deferred.
+  Proceed with B integration proof on this branch. The prototype layout is rejected,
+  not an accepted reference. Existing isolation/policy criteria remain unchanged.
 - Prepare this gate, its ordered plan, evidence requirements and review points.
 - Planned implementation scope, subject to checkpoint A: Flatpak dependencies,
   portal/session integration, native application management, launcher/rail
@@ -80,7 +83,9 @@ this gate covers local enforcement of organization-provided configuration.
 - [x] Prepare Workspace, portal, worker and policy architecture for A review.
 
 ## Remaining work
-- [ ] Resolve checkpoint A decisions and obtain implementation authorization.
+- [x] Record functionality-first authorization and open installation scope.
+- [x] Prove real signed-remote lifecycle and initial nested Workspace execution.
+- [ ] Resolve scoped document-portal startup before claiming B integration.
 - [ ] B: integration proof and owner review (AC1–AC5, AC8).
 - [ ] C: package/bootstrap and app discovery (AC1, AC2, AC8).
 - [ ] C: native transaction UI, policy and recovery (AC2, AC5–AC7).
@@ -104,11 +109,11 @@ this gate covers local enforcement of organization-provided configuration.
   screen sharing work in the agreed supported matrix through appropriate
   platform integration. User cancellation/denial is effective. A capture cannot
   silently include another Workspace or reveal protected login/lock content.
-- **AC5 Enterprise authority:** approved repositories, application restrictions,
-  installation scope and update controls are enforced through all supported
-  entry points, including direct Flatpak commands. A default remains editable
-  unless explicitly restricted. Origin/trust changes require appropriate consent;
-  policy denial identifies its source. No GUI-only enforcement claim.
+- **AC5 Open installation and OS authority:** users may install any application;
+  no Outpost app allowlist, repository restriction or GUI-only denial. Per-user
+  installs remain default; system-wide changes use normal OS authorization.
+  Origin/trust changes require appropriate consent. Workspace isolation remains
+  enforced independently of application selection.
 - **AC6 Recovery:** cancellation, connection loss, unavailable remote, invalid
   signatures, low disk space, concurrent transactions and process restart do
   not produce false success, corrupt installed state, or leave unrecoverable UI.
@@ -134,7 +139,7 @@ belong in tests/ and component crates, with reusable harnesses in tools/.
 | AC2 | Controlled test remote with fixture versions v1/v2. Drive native pointer/keyboard install/update/remove; compare Flatpak ref/commit inventory, launcher entries and WindowIds after each step. Restart UI; progress/outcome match backend state. |
 | AC3 | Launch same app in two isolated Workspaces, write distinct sentinel profiles/files, attempt cross-access and cross-activation, inspect process ancestry/namespaces and portal grants. Denied accesses fail; approved shares work. Close/recreate Ephemeral and verify sentinels gone. Test helper/bus activation and teardown. |
 | AC4 | Fixture invokes each required integration; assert successful scoped result, cancellation and denial. Capture distinctive content in two Workspaces and lock during capture; inspect stream for forbidden content and verify approved stop/cover behavior. Human audio/visual review supplements protocol assertions. |
-| AC5 | Table-driven policy fixtures for absent/default/restrictive/invalid policy, user/system scope and allowed/blocked remotes/apps. Exercise GUI and direct commands; compare exact allow/deny outcomes. Attempt alternate remotes/local refs and changed permissions; no restricted-action bypass. |
+| AC5 | Install from multiple user-selected signed remotes/local refs; verify no Outpost allowlist denies them. Verify user scope needs no privilege and system scope follows OS authorization. Origin/trust changes require consent; Workspace launch remains scoped. |
 | AC6 | Controlled remote/failure harness interrupts downloads, rejects signature, exhausts a bounded test filesystem, cancels/restarts clients and overlaps transactions. Inspect installed commits/data and reconcile after restart; expected atomic/consistent state, visible error and successful retry. |
 | AC7 | Native GTK keyboard/pointer/accessibility journeys at supported scales; measure first/cached catalog load, input responsiveness, RSS/CPU/wakeups idle and during transactions against A budgets. Owner reviews screenshots and live demo. |
 | AC8 | Run affected crate tests/Clippy, make rpm-check and documented clean RPM install/upgrade workflow; rerun existing app launch/isolation regression journeys. Compare preserved configuration and audit docs against demonstrated commands. |
@@ -151,8 +156,10 @@ five native GTK mockups and the proposed worker, launch/storage, portal, update 
 enterprise boundaries. [Reproducible probes](tools/README.md) and lockfiles accompany
 successful Rocky ARM64 builds: libflatpak 0.7.0 temporary installation/empty
 transaction and gtk4 0.11.5 native page captures. No package transaction ran.
-No installed Outpost binary or configuration changed. No B/D integration, isolation,
-policy, capture-stream or clean-install result is claimed.
+The design preview executable and launcher were deployed only to the review VM
+user directory. [Functional proof](evidence/functional-proof.md) records real
+lifecycle and namespace results in a separate disposable VM. Full B/D, portal,
+capture-stream and clean-install acceptance are not passed.
 
 ## Decisions and limitations
 Confirmed: turnkey support; Rust/GTK 4 interface in Applications; Flatpak backend;
@@ -193,13 +200,21 @@ Proposals for checkpoint A review (details in the architecture proposal):
 Owner approved gate preparation and dedicated branch/PR intent. No automatic
 closure or batch execution. A resolves product/security choices before code;
 B requires owner review before C; D requires final live review and acceptance.
-Current outcome: checkpoint A review package complete; owner acceptance and AC5
-scope decision pending. Production implementation and B have not begun.
+Current outcome: owner authorized functionality-first B work while deferring visual
+approval. AC5 was explicitly revised by the owner to open installation. B lifecycle and
+namespace execution have evidence; document-portal startup fails in private devices.
 
 Active skill: .agents/skills/hdae-development/SKILL.md. Reload it, its required
 reference and authoritative project checkpoint after every context shift.
-Exact next action: owner reviews native mockups and architecture, especially the
-explicit managed-service versus device-execution-lockdown distinction. AC5 remains
-unchanged until that scope decision; then begin B only after A acceptance.
+Exact next action: review the scoped document-portal lifecycle adjustment in
+evidence/functional-proof.md, then complete B portal/real-app proof. The visual
+layout is rejected; standard GTK titlebar correction is deployed.
 Catalog, installation, update and data-retention defaults are approved; do not
 ask for those decisions again.
+
+## Owner scope revision: functionality first
+The owner explicitly rejects the current layout and defers visual work. Functional
+B work is authorized. Subsequently the owner chose "Install anything": remove
+application/repository allowlisting and OS-wide execution lockdown from this gate.
+AC5 above records the replacement contract. Existing Workspace isolation and OS
+permissions remain; no broader policy change outside application management.

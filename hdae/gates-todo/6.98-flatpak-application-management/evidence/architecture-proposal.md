@@ -155,7 +155,14 @@ and fixture proof in B; no custom SSO or credentials in remotes/arguments/logs.
 Unsupported authentication must be named as unavailable, not reported as turnkey.
 Authenticated enterprise acceptance remains conditional on that proof.
 
-## Enterprise enforcement decision for owner review
+## Enterprise enforcement proposal — superseded by owner decision
+
+The owner subsequently chose "Install anything." Application/repository allowlists
+and OS-wide execution lockdown are out of scope. AC5 now covers open installation,
+normal OS authorization, origin/trust consent and unchanged Workspace isolation.
+The following preserves the earlier rationale; it is not the current requirement.
+
+### Earlier proposal
 
 AC5 currently promises restrictions outside the GUI, including alternate remotes
 and local bundles. A filtered catalog cannot deliver that. A user-owned Flatpak

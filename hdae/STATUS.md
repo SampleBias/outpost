@@ -1,3 +1,47 @@
+# Flatpak B partial: real lifecycle passed; portal topology needs adjustment
+
+Owner explicitly deferred/rejected layout and authorized functional work first.
+Owner then chose "Install anything": no application/repository allowlisting or
+OS-wide execution lockdown; AC5 was revised. Existing Workspace isolation stays.
+
+Rust libflatpak transaction proof passes signed discovery, pre-cancellation,
+install/v1 execution, v2 update preserving data, removal/reinstall retention and
+missing-remote errors. Uninstall exposed a null-commit panic in binding 0.7's
+operation-done signal conversion; use nullable getters after run without patching
+upstream. Lifecycle regression now passes, as does Clippy with warnings denied.
+
+Unchanged debug Workspace launcher runs the payload with root blocked under Host
+Access, Sandboxed and Ephemeral. Repeated isolated launches start with absent
+profile markers and retain writes only within that domain. This is an isolation
+feasibility probe using its existing test-supervisor hook, not compositor/window
+integration. Document portal fails in Sandboxed/Ephemeral: /dev/fuse exists on host
+but is absent from private devices. No permissions were relaxed. B is partial,
+not passed; portals, GUI apps, audio/capture and full launcher integration remain.
+See [proof and proposed resolution](gates-todo/6.98-flatpak-application-management/evidence/functional-proof.md).
+
+The missing close/header issue was corrected with standard GtkHeaderBar (0db0045)
+and deployed to the review VM on port 2222; reopen Applications Design Preview.
+It remains a mockup, with no functional package buttons. The separate proof VM on
+2224 was shut down; its temporary overlay can be discarded. No production desktop
+binary changed, no push/merge. Active branch hdae/flatpak-application-management.
+Next: review the trusted Workspace-scoped document-portal startup boundary, then
+finish B before C. Active skill .agents/skills/hdae-development/SKILL.md; reload
+it, reference and project checkpoint after context shift.
+
+# Flatpak functional proof authorized; layout deferred
+
+Owner rejected the prototype layout but explicitly directed functionality first.
+Proceed with B on hdae/flatpak-application-management; retain the B proof review
+before full C implementation and final visual acceptance. Start with controlled
+installation/lifecycle and Workspace launch proof. Policy scope question remains
+pending; do not weaken AC5 or claim enterprise enforcement from GUI checks.
+The design prototype was deployed under the VM user's .local/bin with its own
+Applications Design Preview entry; search/package controls remain inert fixtures.
+
+Active skill: .agents/skills/hdae-development/SKILL.md. Reload skill/reference and
+project records after context shift. Next: construct a disposable functional proof
+VM and deterministic Flatpak fixture, then exercise the real backend and isolation.
+
 # Flatpak checkpoint A ready for review
 
 Owner authorized completing A. On hdae/flatpak-application-management, the isolated
