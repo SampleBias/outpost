@@ -375,7 +375,14 @@ impl State {
     fn key(&self) -> String {
         format!("{}:{}", self.view.borrow(), self.scope())
     }
+    fn invalidate_load(&self) {
+        self.generation.set(self.generation.get() + 1);
+        if let Some(tx) = self.load_control.borrow_mut().take() {
+            let _ = tx.send("cancel\n".into());
+        }
+    }
     fn show(self: &Rc<Self>, view: &str) {
+        self.invalidate_load();
         *self.view.borrow_mut() = view.into();
         self.search.set_text("");
         self.limit.set(48);
@@ -401,15 +408,12 @@ impl State {
         if self.view.borrow().as_str() == "launcher" {
             return;
         }
+        self.invalidate_load();
         if self.view.borrow().as_str() != "sources" && self.cache.borrow().contains_key(&self.key())
         {
             self.render();
             return;
         }
-        if let Some(tx) = self.load_control.borrow_mut().take() {
-            let _ = tx.send("cancel\n".into());
-        }
-        self.generation.set(self.generation.get() + 1);
         let generation = self.generation.get();
         let key = self.key();
         let view = self.view.borrow().clone();
@@ -1230,7 +1234,12 @@ mod tests {
             .child(&panel)
             .build();
         window.present();
+        let before = s.generation.get();
         manager.discover();
+        assert!(
+            s.generation.get() > before,
+            "cached navigation must invalidate older asynchronous replies"
+        );
         settle();
         capture(&window, "discover");
         search.set_text("App149");

@@ -26,3 +26,9 @@ reads and transactions are independent; closing the panel does not cancel work.
 Remaining gate criteria (automatic updates, authenticated enterprise sources,
 full portal matrix and release qualification) are unchanged and incomplete.
 Owner live visual review remains required; tests do not imply gate acceptance.
+
+Real account catalog smoke: 3,086 applications, 3,028 local icons, 3,044 screenshot
+entries, and GNOME Text Editor present. The obsolete account design-preview desktop
+entry was removed. Final review caught a stale catalog-response navigation race;
+page transitions now invalidate older reads, including cache hits. The first RPM
+build was stopped before installation to include this correction.
