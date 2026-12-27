@@ -377,3 +377,15 @@ not approved production changes. Native prototype build and capture inspection
 pass; review VM remains unchanged. Next: owner design feedback. B/C/D remain
 partial and the gate stays open. Planned signed commit: this coherent proposal
 and its native prototype/captures only.
+
+## Storefront refinement and owner visual checkpoint
+
+Owner requests full-catalog category browsing and genuine ranking metrics only
+where available. New interface implementation and VM deployment with uniform
+full-width tiles and removal of the obsolete design launcher were authorized.
+Owner subsequently selected revised mockups before visual implementation.
+[Visual refinement](mockups/storefront-v3/README.md) provides two native GTK
+captures and records the implementation findings (content-sized grid and a
+100-record Discover cap). Prototype build and capture review pass; production
+work and deployment await this explicit visual checkpoint. Prior v2 evidence
+retained. No gate closure or publication.

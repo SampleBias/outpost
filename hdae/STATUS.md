@@ -1,3 +1,16 @@
+# Storefront visual review before implementation/deployment
+
+Owner authorized the new Applications interface and VM deployment with uniform,
+full-width tiles and removal of the old design preview. Owner then explicitly
+requested revised mockups before implementing the visual changes. This visual
+checkpoint is now the next action. [Revised native GTK mockups](gates-todo/6.98-flatpak-application-management/mockups/storefront-v3/README.md)
+show an open launcher and illustrated category storefront. Locked native build
+and two capture inspections pass. No product changes or VM deployment from this
+task; unfinished catalog edits were removed. Preserve the separate sleep work.
+Next: owner visual feedback, then resume the authorized implementation and deploy.
+Gate 6.98 remains partial/open. No push, merge or closure.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload after context shifts.
+
 # Sleep-mode preference implemented on the current branch
 
 Owner requested Global Settings → Power sleep-mode selection, Deep sleep as
