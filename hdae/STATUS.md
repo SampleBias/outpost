@@ -1,3 +1,22 @@
+# Theme and Applications grid fixes deployed
+
+Owner requested deployment of both fixes. Review VM 2222 now runs
+`outpost-0.1.0-0.1.git95e66b09bb75.el10.aarch64`, containing 95e66b0 (Flatpak
+GTK theme mapping) and f7a7724 (installed Flatpak Applications grid discovery).
+RPM source/payload verification, installed integrity, active OLM and active
+greeter/compositor executable comparison all pass. Maelstrom remains installed.
+Configuration preserved; left at login for owner UI review.
+
+Initial standard redeploy built successfully but exhausted disk during packaging.
+Removed obsolete guest RPM copies, retaining the prior installed rollback RPM;
+rebuilt the same generated spec/source, verified both artifacts, then used the
+standard install-test-rpm.sh and restarted OLM. Source/binary artifacts retained
+locally; completed guest build cache removed. No source behavior changed here.
+Next: owner log in, verify Maelstrom appears in Applications and launch it to
+review the Workspace-colored title bar. Gate 6.98 remains partial; no visual
+acceptance, push, merge or closure implied.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload after context shifts.
+
 # Flatpak Workspace theme follow-up
 
 Owner requested fixing Maelstrom's light title bar. Live maps identify SDL3,

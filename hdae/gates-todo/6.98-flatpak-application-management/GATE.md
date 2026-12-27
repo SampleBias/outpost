@@ -338,3 +338,13 @@ confirms the actual installed runtime loads the Workspace palette. Native
 Workspace tests/Clippy pass; one pre-existing token geometry assertion remains.
 Source fix is committed for the next review deployment; visible acceptance is
 pending. This does not claim universal third-party toolkit theming or close AC7.
+
+## Theme and grid review deployment
+
+Owner requested both follow-up fixes. Installed and verified review VM 2222 RPM
+`0.1.0-0.1.git95e66b09bb75.el10.aarch64`; active greeter/compositor match installed
+executables, OLM is active, and Maelstrom remains installed. Configuration retained.
+Packaging initially exhausted disk; obsolete guest build RPMs were cleared and
+the same source/spec rebuilt, package checks passed, then the standard installer
+and OLM restart completed. Artifacts retained locally. Owner review at login is
+next; this deployment does not close B/C/D or establish visual acceptance.
