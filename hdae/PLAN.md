@@ -176,10 +176,10 @@ installation and final human acceptance. Deferred portal mediation and privilege
 transaction work require explicit scope reconciliation, not implicit activation.
 The gate manifest owns tasks, acceptance mapping and outstanding choices.
 
-## Workspace local-process corrective checkpoint
+## Workspace local-process investigation withdrawn
 
-Owner authorized [6.975 preparation](gates-todo/6.975-workspace-host-boundary/GATE.md)
-on the existing Flatpak branch after an unchanged-launcher control reproduced a
-boundary failure. Architecture review precedes implementation; verified acceptance
-precedes resuming Flatpak 6.98 B product integration. This adds no authorization for
-policy changes, mapped identities, runtime replacement or publication.
+Owner clarified that the owning host user is trusted with Workspace access.
+The 6.975 host-to-Workspace investigation used the wrong threat-model assumption;
+it is stopped and no longer blocks Flatpak. Preserve its record as superseded,
+not as a passed security gate. Continue 6.98 B with Workspace-to-host confinement
+and the approved default-on, administrator-restrictable FUSE capability.

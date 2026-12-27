@@ -1,6 +1,6 @@
 //! Disposable VM feasibility probe, NOT an installed privileged entry point.
 //! Runs pristine document services before application privilege finalization.
-//! Functional proof only: local-process security review is NOT passed.
+//! Functional proof only; not production session authorization or integration.
 use outpost_platform::WorkspacePolicy;
 use outpost_workspace::isolation::{
     IsolationPlan, apply, finalize_privileges, fork_pid_namespace_child, wait_for_namespace_child,
@@ -22,7 +22,7 @@ impl Drop for Services {
         }
     }
 }
-fn user_command(program: &str) -> Command {
+fn user_command(program: &str, app_plan: Option<IsolationPlan>) -> Command {
     let mut c = Command::new(program);
     c.env_clear()
         .env("PATH", "/usr/bin:/bin")
@@ -37,7 +37,11 @@ fn user_command(program: &str) -> Command {
         .stdin(Stdio::null());
     // Single-threaded probe; fixed identity. No inherited privileged credentials.
     unsafe {
-        c.pre_exec(|| {
+        c.pre_exec(move || {
+            if let Some(plan) = app_plan {
+                finalize_privileges(plan)?;
+                return Ok(());
+            }
             if libc::setgroups(0, std::ptr::null()) != 0
                 || libc::setresgid(1000, 1000, 1000) != 0
                 || libc::setresuid(1000, 1000, 1000) != 0
@@ -62,8 +66,16 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Err("isolated profiles only".into());
     }
     let workspace: u32 = args.get(2).ok_or("workspace required")?.parse()?;
+    let mode = args.get(3).map(String::as_str).unwrap_or("documents");
+    if !["documents", "device-only", "disabled", "trusted-startup"].contains(&mode) {
+        return Err("unknown probe mode".into());
+    }
+    let root = args.get(4).map(String::as_str).unwrap_or("blocked");
+    if !["blocked", "allowed"].contains(&root) {
+        return Err("unknown root mode".into());
+    }
     let policy = WorkspacePolicy::parse(&format!(
-        "version=3\nworkspace={workspace}\nprofile={profile}\nroot=blocked\nnetwork=disabled\ndisabled-capabilities=none\n"
+        "version=3\nworkspace={workspace}\nprofile={profile}\nroot={root}\nnetwork=disabled\ndisabled-capabilities=none\n"
     ))?;
     let plan = IsolationPlan::from_policy(&policy)?;
     apply(plan, workspace, policy.shares())?;
@@ -119,6 +131,14 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Err(io::Error::last_os_error().into());
     }
     eprintln!("probe: fuse node ready");
+    if mode == "disabled" {
+        fs::remove_file("/dev/fuse")?;
+    }
+    let app_plan = if ["device-only", "disabled"].contains(&mode) {
+        Some(plan)
+    } else {
+        None
+    };
     fs::write(
         "/run/user/1000/portal-proof/bus.conf",
         r#"<busconfig>
@@ -129,7 +149,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     )?;
     let mut services = Services(Vec::new());
     services.0.push(
-        user_command("/usr/bin/dbus-daemon")
+        user_command("/usr/bin/dbus-daemon", app_plan)
             .args([
                 "--nofork",
                 "--config-file=/run/user/1000/portal-proof/bus.conf",
@@ -145,9 +165,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     services
         .0
-        .push(user_command("/usr/libexec/xdg-permission-store").spawn()?);
+        .push(user_command("/usr/libexec/xdg-permission-store", app_plan).spawn()?);
     services.0.push(
-        user_command("/usr/libexec/xdg-document-portal")
+        user_command("/usr/libexec/xdg-document-portal", app_plan)
             .arg("--verbose")
             .spawn()?,
     );
@@ -167,7 +187,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         }
         thread::sleep(Duration::from_millis(20));
     }
-    fs::remove_file("/dev/fuse")?;
+    if mode != "disabled" {
+        fs::remove_file("/dev/fuse")?;
+    }
     if plan.host_filesystem_read_only
         && unsafe {
             libc::mount(
@@ -186,7 +208,18 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Err(io::Error::last_os_error().into());
     }
     println!("workspace={workspace} profile={profile} document mount ready; /dev/fuse removed");
-    // The test client inherits exactly the existing root-blocked application plan.
+    if mode != "documents" {
+        let mut check = Command::new("/usr/bin/python3");
+        check.args(["-c", "import os; from pathlib import Path; s=Path('/proc/self/status').read_text(); assert os.geteuid()==1000; assert 'CapEff:\t0000000000000000' in s; print(s); print(os.listdir('/run/user/1000/doc')); assert not Path('/dev/fuse').exists(); print('PASS prepared mount usable after application privilege finalization')"]);
+        unsafe {
+            check.pre_exec(move || finalize_privileges(plan));
+        }
+        if !check.status()?.success() {
+            return Err("prepared mount check failed".into());
+        }
+        return Ok(());
+    }
+    // The test client inherits exactly the existing application plan.
     let mut test = Command::new("/usr/bin/python3");
     test.env_clear()
         .env("PATH", "/usr/bin:/bin")

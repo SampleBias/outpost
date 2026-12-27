@@ -86,7 +86,9 @@ this gate covers local enforcement of organization-provided configuration.
 - [x] Record functionality-first authorization and open installation scope.
 - [x] Prove real signed-remote lifecycle and initial nested Workspace execution.
 - [x] Prove scoped document-portal startup and functional grants in isolated profiles.
-- [ ] Resolve the pre-existing local-caller isolation finding before product integration.
+- [x] Remove the incorrect host-to-Workspace confidentiality blocker after owner clarification.
+- [x] Confirm FUSE device-only failure and trusted-startup success in both isolated profiles.
+- [ ] Wire the approved default-on FUSE capability through policy, setup and native controls.
 - [ ] B: integration proof and owner review (AC1–AC5, AC8).
 - [ ] C: package/bootstrap and app discovery (AC1, AC2, AC8).
 - [ ] C: native transaction UI, policy and recovery (AC2, AC5–AC7).
@@ -208,11 +210,13 @@ namespace execution have evidence; document-portal startup fails in private devi
 Active skill: .agents/skills/hdae-development/SKILL.md. Reload it, its required
 reference and authoritative project checkpoint after every context shift.
 Owner approved the scoped document-portal lifecycle adjustment after explanation.
-Scoped startup and functional document checks now pass; a separate local-caller
-control found a pre-existing Workspace boundary failure. Exact next action: owner
-review of [the corrective architecture](../6.975-workspace-host-boundary/evidence/architecture.md)
-before implementation. Its gate preparation is authorized on this branch; B/AC3 remains partial. The visual
-layout is rejected; standard GTK titlebar correction is deployed.
+Scoped startup and functional document checks pass. Owner clarified that owning
+host processes are trusted with Workspace access, so 6.975 is withdrawn as a
+blocker. B remains partial for the actual integration criteria. The owner approved
+a default-on, administrator-restrictable FUSE capability and requested confirmation
+of root-blocked operation. [FUSE evidence](evidence/fuse-startup.md) records the
+12-case matrix and working trusted-startup approach. Next: capability-gated product
+setup and remaining B integration. The visual layout remains rejected.
 Catalog, installation, update and data-retention defaults are approved; do not
 ask for those decisions again.
 
@@ -222,3 +226,12 @@ B work is authorized. Subsequently the owner chose "Install anything": remove
 application/repository allowlisting and OS-wide execution lockdown from this gate.
 AC5 above records the replacement contract. Existing Workspace isolation and OS
 permissions remain; no broader policy change outside application management.
+
+## Owner clarification: confinement and FUSE
+Host-to-Workspace access by the owning host user is expected, not an AC3 failure.
+Workspace applications still retain all selected host/resource restrictions;
+separate isolated Workspaces do not implicitly share writable data or grants.
+"Allow FUSE mounts" is on by default, administrator-restrictable and does not
+imply root permission. The device-only path is insufficient; trusted startup is
+verified for the document portal. General application-requested FUSE mounts are
+not yet implemented or proven by that portal-specific result.

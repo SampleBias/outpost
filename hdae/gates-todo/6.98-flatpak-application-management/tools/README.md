@@ -50,7 +50,7 @@ proposal for B's required proof. Production tokens are reused without modificati
 The portal probe is disposable Rocky ARM64 VM/root-only. It uses fixed UID 1000,
 fixed fixture paths and the production isolation crate, but is NOT an installed
 privileged helper and does not validate production session authorization. Its
-functional matrix passes; a separate local-caller security check is unresolved.
+functional matrix passes; full production integration is still pending.
 Do not install this probe or treat it as a safe portal deployment.
 
 Build with:
@@ -73,3 +73,20 @@ checks; child process trees die with their private PID namespace. The fixture's
 `read PATH` command exercises real Flatpak document access. No GUI chooser,
 ScreenCast, lock integration or comprehensive malicious-caller proof is claimed.
 See `evidence/functional-proof.md` and `evidence/isolation-followup.md`.
+
+## FUSE startup comparison
+
+Build/stage the same portal probe as above. No Flatpak fixture installation is
+needed for this mount-only comparison. In the disposable VM with dbus-daemon,
+xdg-document-portal and fuse3 installed, run:
+
+```sh
+sudo python3 hdae/gates-todo/6.98-flatpak-application-management/tools/check-fuse-startup.py
+```
+
+Expected: 12 PASS lines covering two profiles, two root choices and three setup
+modes. Disabled lacks the device; device-only cannot mount after application
+privilege finalization; trusted-startup mounts before finalization and the later
+application reads it with zero effective capabilities. Root-blocked clients also
+retain NoNewPrivs=1. Failures and commands have bounded timeouts. This tests portal
+startup, not arbitrary FUSE drivers or a completed capability implementation.

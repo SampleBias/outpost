@@ -1,3 +1,7 @@
+> Superseded by owner clarification: owning host processes are trusted with
+> Workspace access. This proposed reverse boundary is not a Flatpak blocker;
+> do not resume this investigation from the historical text below.
+
 # Corrective checkpoint proposal — preparation authorized
 
 ## Finding and relationship

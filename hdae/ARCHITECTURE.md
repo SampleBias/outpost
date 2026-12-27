@@ -395,3 +395,18 @@ portal routing, activation and enterprise enforcement require an accepted
 architecture and integration proof in [the Flatpak gate](gates-todo/6.98-flatpak-application-management/GATE.md)
 before implementation; existing portal dependencies alone establish no such
 support. No host-launch fallback may silently bypass Workspace boundaries.
+
+## Owner clarification: host trust and FUSE
+
+Workspace isolation confines applications launched through that Workspace. The
+owning user's host processes are trusted with access to Workspace state; host-to-
+Workspace inspection is not itself an isolation defect or a Flatpak blocker.
+Workspace-to-host restrictions and cross-isolated-Workspace separation remain
+required. This supersedes the rejected two-way host-protection interpretation
+in the 6.975 investigation.
+
+Owner approved an "Allow FUSE mounts" capability, on by default and subject to
+administrator restriction. Device exposure alone does not supply mount authority
+under the existing root/capability restrictions. The Flatpak gate owns verification
+and integration of capability-gated trusted mount setup; no general root access,
+Flatpak replacement or upstream patch is authorized. Product wiring is pending.

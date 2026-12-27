@@ -1,3 +1,24 @@
+# Flatpak FUSE confirmation complete; host-boundary detour stopped
+
+Owner clarified that the owning host user is trusted with Workspace access.
+The reverse-boundary interpretation was incorrect; 6.975 is withdrawn as a
+Flatpak blocker. No more SELinux/identity experiments are authorized by this work.
+Owner approved default-on, administrator-restrictable FUSE capability and asked
+for root-blocked confirmation before integration. Same branch retained.
+
+Two 12-case FUSE matrix runs passed: absent-device and device-only setup fail as
+expected in both isolated profiles, with root allowed or blocked. Trusted portal
+startup works; later root-blocked apps keep NoNewPrivs=1 and zero capabilities.
+Locked build and strict Clippy passed. See
+[gates-todo/6.98-flatpak-application-management/evidence/fuse-startup.md](gates-todo/6.98-flatpak-application-management/evidence/fuse-startup.md).
+This confirms mount setup, not general arbitrary FUSE requests or full Flatpak B.
+Next: wire capability-gated trusted setup into the existing launcher/service
+lifecycle and native capability controls; complete remaining B integration checks.
+No production deployment, push or merge. Review VM 2222 unchanged.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload skill, reference and
+project checkpoint after context shifts. Historical entries below are superseded
+where they describe host-to-Workspace inspection as a defect or dependency.
+
 # Workspace corrective architecture ready for review
 
 Owner authorized gate/architecture preparation and then explicitly required the

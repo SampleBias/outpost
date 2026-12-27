@@ -1,3 +1,8 @@
+> Current interpretation: the owner clarified that host-to-Workspace access
+> by the owning user is expected. References below to that access as a security
+> blocker are superseded. Workspace-to-host confinement remains required.
+> See [FUSE confirmation](fuse-startup.md) for the current next step.
+
 # B functional proof — partial
 
 Owner authorized functionality first despite rejecting layout, then explicitly

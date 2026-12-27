@@ -1,5 +1,14 @@
 # Workspace boundary against unrelated local processes
 
+## Withdrawn investigation — owner clarification
+The owner explicitly clarified that host filesystem access includes access to
+Workspaces, while processes restricted to a Workspace may have limited host
+access. The proposed reverse boundary was an incorrect interpretation. Stop this
+investigation; it is not a Flatpak dependency. No policy or identity correction
+is selected, implemented or accepted. The sections below retain the superseded
+proposal, not current execution instructions. Reconsider only after an explicit
+new request for host-to-Workspace confidentiality. No gate passage is claimed.
+
 ## Source
 Flatpak gate 6.98 B integration checks exposed a pre-existing local-process
 isolation failure. A control using the unchanged Workspace launcher and no Flatpak
@@ -15,6 +24,9 @@ approved shares and the explicitly accepted root/identity contract continue to
 work. The selected boundary is enforced by the OS across descendants and exec.
 
 ## Approved scope
+- On resumption, owner authorized continuing the recommended bounded OS-policy
+  feasibility investigation on this branch. Preserve real UID/root semantics;
+  use disposable VMs and stop at evidence/architecture review before product changes.
 - Prepare architecture alternatives, compatibility costs, deterministic acceptance
   criteria and a reviewable implementation plan. No corrective runtime code yet.
 - Evaluate the existing process/identity boundary for ordinary applications and
