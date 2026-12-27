@@ -10631,6 +10631,7 @@ fn workspace_capability_title(capability: WorkspaceCapability) -> &'static str {
     match capability {
         WorkspaceCapability::AccountManagement => "Account management",
         WorkspaceCapability::Camera => "Camera",
+        WorkspaceCapability::Fuse => "FUSE mounts",
         WorkspaceCapability::Keybindings => "Keybindings",
         WorkspaceCapability::Microphone => "Microphone",
         WorkspaceCapability::NetworkConfiguration => "Network configuration",

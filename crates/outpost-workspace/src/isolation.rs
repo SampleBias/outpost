@@ -26,6 +26,7 @@ pub struct IsolationPlan {
     pub camera_access: bool,
     pub microphone_access: bool,
     pub usb_access: bool,
+    pub fuse_access: bool,
     pub system_bus_proxy: bool,
     pub account_management: bool,
     pub system_configuration: bool,
@@ -44,8 +45,10 @@ impl IsolationPlan {
         let camera_access = policy.capability_allowed(WorkspaceCapability::Camera);
         let microphone_access = policy.capability_allowed(WorkspaceCapability::Microphone);
         let usb_access = policy.capability_allowed(WorkspaceCapability::Usb);
+        let fuse_access = policy.capability_allowed(WorkspaceCapability::Fuse);
         let persistent_storage = policy.capability_allowed(WorkspaceCapability::PersistentStorage);
-        let restricted_devices = !camera_access || !microphone_access || !usb_access;
+        let restricted_devices =
+            !camera_access || !microphone_access || !usb_access || !fuse_access;
         let system_bus_proxy = [
             WorkspaceCapability::AccountManagement,
             WorkspaceCapability::NetworkConfiguration,
@@ -92,6 +95,7 @@ impl IsolationPlan {
             camera_access,
             microphone_access,
             usb_access,
+            fuse_access,
             system_bus_proxy,
             account_management,
             system_configuration,
@@ -547,6 +551,9 @@ mod linux {
     }
 
     fn mount_overlay_root(plan: IsolationPlan) -> io::Result<()> {
+        // OverlayFS does not reproduce nested mounts from its lower tree. Keep
+        // the staged display/media sockets as mounts, rather than lower files.
+        let runtime = clone_mount(Path::new("/run/outpost"), true)?;
         let lower = clone_root_mount()?;
         mount(
             Some(OsStr::new("tmpfs")),
@@ -586,6 +593,9 @@ mod linux {
             Some(OsStr::new(&options)),
         )?;
         label_private_root(&merged)?;
+        let runtime_path = merged.join("run/outpost");
+        fs::create_dir_all(&runtime_path)?;
+        move_detached_mount(&runtime, &runtime_path)?;
         apply_mount_attributes(&lower_path, MOUNT_ATTR_RDONLY, 0)?;
         mount_private_devices(&merged, plan)?;
         pivot_to_root(&merged)
@@ -1731,6 +1741,32 @@ mod tests {
         assert!(host_root_airgap.network_namespace);
         assert!(!host_root_airgap.user_namespace);
         assert!(!host_root_airgap.no_new_privileges);
+    }
+
+    #[test]
+    fn fuse_denial_keeps_root_blocked_and_masks_devices_in_every_profile() {
+        for profile in [
+            WorkspaceProfile::HostAccess,
+            WorkspaceProfile::Sandboxed,
+            WorkspaceProfile::Ephemeral,
+        ] {
+            let allowed = IsolationPlan::from_policy(&policy(
+                profile,
+                RootAccess::Blocked,
+                NetworkAccess::Disabled,
+            ))
+            .unwrap();
+            assert!(allowed.fuse_access);
+            let denied = IsolationPlan::from_policy(&policy_with_disabled_capabilities(
+                profile,
+                [WorkspaceCapability::Fuse],
+            ))
+            .unwrap();
+            assert!(!denied.fuse_access);
+            assert!(denied.private_devices);
+            assert!(denied.mount_namespace);
+            assert!(denied.no_new_privileges);
+        }
     }
 
     #[test]

@@ -54,6 +54,9 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         .transpose()?;
     let child_events = child_exit_events()?;
     let file_scope = FileScope::from_environment(policy.shares())?;
+    let portal_pids = outpost_workspace::portals::parse_service_pids(
+        &env::var(outpost_workspace::portals::SERVICE_PIDS_ENV).unwrap_or_default(),
+    )?;
     let mut children = Vec::new();
     let mut launch_sequence = 0_u64;
     let mut host_browser_instance = None;
@@ -62,6 +65,10 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
 
     loop {
         let reaped = reap_finished(&mut children)?;
+        if reaped.iter().any(|pid| portal_pids.contains(pid)) {
+            shutdown_children(&mut children)?;
+            return Err("Workspace portal service exited; closing its application domain".into());
+        }
         if host_browser_instance.is_some_and(|pid| reaped.contains(&pid)) {
             host_browser_instance = None;
         }

@@ -23,6 +23,7 @@ Requires:       /usr/bin/gtk-launch /usr/bin/gio /usr/bin/gsettings
 Requires:       /usr/bin/xdg-dbus-proxy /usr/sbin/ip /usr/bin/nmcli /usr/bin/wpctl /usr/bin/busctl
 Requires:       /usr/bin/pw-play sound-theme-freedesktop /usr/bin/bluetoothctl
 Requires:       gsettings-desktop-schemas systemd-pam systemd-udev sssd-client
+Requires:       flatpak fuse3 dbus-daemon
 Requires:       dbus-broker pipewire pipewire-alsa pipewire-pulseaudio NetworkManager-wifi
 Requires:       mesa-libEGL mesa-libGLES mesa-dri-drivers dejavu-sans-fonts
 Requires:       /etc/pam.d/system-auth /etc/pam.d/postlogin

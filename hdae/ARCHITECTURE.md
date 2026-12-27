@@ -409,4 +409,10 @@ Owner approved an "Allow FUSE mounts" capability, on by default and subject to
 administrator restriction. Device exposure alone does not supply mount authority
 under the existing root/capability restrictions. The Flatpak gate owns verification
 and integration of capability-gated trusted mount setup; no general root access,
-Flatpak replacement or upstream patch is authorized. Product wiring is pending.
+Flatpak replacement or upstream patch is authorized. The launcher now starts scoped
+services before finalizing application privileges. Only document mount preparation
+runs without the application's no-new-privileges restriction; the device is removed
+before applications start. A sealed private bus configuration disables implicit
+service activation. Accessibility starts before GTK. The existing supervisor owns
+service teardown and closes the domain on a required service exit. Ephemeral
+preserves the staged runtime mounts across its root overlay.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Disposable Workspace only. 41=no portals, 42=chooser only, 43=Firefox, 44=trusted Documents."""
+"""Disposable Workspace only. 41=no portals, 42=chooser only, 43=Firefox, 44=trusted Documents, 45=production services."""
 import os
 from pathlib import Path
 import subprocess as sp
@@ -8,7 +8,7 @@ import time
 
 home = Path('/home/outpost')
 mode = int(sys.argv[1])
-assert mode in (41, 42, 43, 44)
+assert mode in (41, 42, 43, 44, 45)
 assert os.getuid() == os.geteuid() == 1000
 status = Path('/proc/self/status').read_text()
 assert 'NoNewPrivs:\t1' in status and 'CapEff:\t0000000000000000' in status
@@ -25,7 +25,7 @@ def start(args, name):
 
 def check_document_state():
     assert not Path('/dev/fuse').exists()
-    if mode == 44:
+    if mode in (44, 45):
         assert Path('/run/user/1000/doc').is_dir()
         return
     assert not Path('/run/user/1000/doc').exists()
@@ -56,7 +56,7 @@ try:
 
     (home/'sample.txt').write_text('Outpost real app input\n')
     (home/'choose.txt').write_text('Chosen through GUI\n')
-    os.environ.update(WAYLAND_DISPLAY='proof', GDK_BACKEND='wayland',
+    os.environ.update(WAYLAND_DISPLAY=os.environ.get('OUTPOST_WAYLAND_DISPLAY', 'proof'), GDK_BACKEND='wayland',
                       GSK_RENDERER='cairo', XDG_CURRENT_DESKTOP='GNOME')
     config = home/'bus.conf'
     # No service directories: Documents cannot be implicitly activated.
@@ -65,13 +65,15 @@ try:
         '<policy context="default"><allow send_destination="*" eavesdrop="true"/>'
         '<allow eavesdrop="true"/><allow own="*"/></policy></busconfig>')
     os.environ['DBUS_SESSION_BUS_ADDRESS'] = 'unix:path=/run/user/1000/bus'
-    if mode != 44:
+    if mode not in (44, 45):
         start(['dbus-daemon', '--nofork', '--config-file='+str(config)], 'bus.log')
-    start(['weston', '--backend=headless', '--renderer=pixman', '--socket=proof',
-           '--idle-time=0', '--width=1280', '--height=900'], 'weston.log')
+    if mode != 45:
+        start(['weston', '--backend=headless', '--renderer=pixman', '--socket=proof',
+               '--idle-time=0', '--width=1280', '--height=900'], 'weston.log')
     time.sleep(2)
-    start(['/usr/libexec/at-spi-bus-launcher', '--launch-immediately'], 'a11y.log')
-    if mode != 44:
+    if mode != 45:
+        start(['/usr/libexec/at-spi-bus-launcher', '--launch-immediately'], 'a11y.log')
+    if mode not in (44, 45):
         start(['dbus-monitor', '--session'], 'monitor.log')
     if mode in (42, 44):
         start(['/usr/libexec/xdg-desktop-portal-gtk'], 'gtk-portal.log')
@@ -139,8 +141,8 @@ try:
             raise AssertionError('test file absent from chooser')
         click('Open', root=chooser)
         time.sleep(2)
-        log = (home/'desktop-portal.log').read_text()
-        if mode == 44:
+        log = (home/'desktop-portal.log').read_text() if mode != 45 else ''
+        if mode in (44, 45):
             assert 'Chosen through GUI' in contents(), contents()
             print('PASS real editor Open: selected file delivered, document contents verified', flush=True)
         else:
@@ -156,8 +158,8 @@ try:
         assert entry.queryEditableText().setTextContents('saved.txt')
         click('Save', root=chooser)
         time.sleep(2)
-        log = (home/'desktop-portal.log').read_text()
-        if mode == 44:
+        log = (home/'desktop-portal.log').read_text() if mode != 45 else ''
+        if mode in (44, 45):
             assert (home/'saved.txt').read_text() == 'Chosen through GUI\n'
             assert 'Failed to register file:' not in log
             print('PASS real editor Save As: destination created with exact expected content', flush=True)
@@ -169,7 +171,7 @@ try:
             if 'Failed to register file:' in line:
                 print(line, flush=True)
     check_document_state()
-    print('PASS constraints: root blocked, no FUSE device; document service ' + ('prepared by trusted startup' if mode == 44 else 'absent'), flush=True)
+    print('PASS constraints: root blocked, no FUSE device; document service ' + ('prepared by trusted startup' if mode in (44, 45) else 'absent'), flush=True)
 finally:
     for process in reversed(children):
         process.terminate()

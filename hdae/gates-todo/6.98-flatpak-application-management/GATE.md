@@ -89,7 +89,7 @@ this gate covers local enforcement of organization-provided configuration.
 - [x] Remove the incorrect host-to-Workspace confidentiality blocker after owner clarification.
 - [x] Confirm FUSE device-only failure and trusted-startup success in both isolated profiles.
 - [x] Test explicit home grants without a document portal under root-blocked execution.
-- [ ] Wire the approved default-on FUSE capability through policy, setup and native controls.
+- [x] Wire the approved default-on FUSE capability through policy, setup and native controls.
 - [ ] B: integration proof and owner review (AC1–AC5, AC8).
 - [ ] C: package/bootstrap and app discovery (AC1, AC2, AC8).
 - [ ] C: native transaction UI, policy and recovery (AC2, AC5–AC7).
@@ -261,3 +261,22 @@ privilege finalization. Actual editor UID1000, NoNewPrivs=1 and CapEff=0 verifie
 /dev/fuse is removed before apps run. B remains partial; this is test-only work.
 Next: integrate approved capability-gated trusted startup and service lifecycle,
 then complete remaining B criteria and owner demonstration. No gate closure.
+
+## Production integration authorization
+After reviewing the successful real Open/Save proof, the owner directed “then
+make it so.” Continue on this branch: integrate scoped trusted portal startup,
+capability policy/native controls, service failure/cleanup, then functional native
+application management and clean-install/recovery validation. Preserve root-blocked
+application execution and all Workspace boundaries. Visual approval and final
+release acceptance remain human checkpoints; no push/merge/deployment is implied.
+Planned coherent signed commits: portal lifecycle/capability; package inventory
+and launch/worker; native transaction interface; clean-install/recovery evidence.
+
+## Production portal integration checkpoint
+[Production evidence](evidence/production-portals.md) passes real Open/Save,
+capability denial, service failure cleanup and missing executable handling in both
+isolated profiles through the production launcher. Shared native controls expose
+the default-on capability; sealed admin denial remains authoritative. Linux tests,
+strict Clippy, portable tests and rpm-check pass. This completes the portal lifecycle
+commit, not B/C/D: shared payload staging, native manager, other portal workflows
+and clean-install acceptance remain. No review VM deployment or publication.

@@ -14,6 +14,7 @@ use outpost_platform::SealedWorkspacePolicy;
 pub mod file_service;
 pub mod isolation;
 pub mod network;
+pub mod portals;
 
 pub const WORKSPACE_RUNTIME_PROTOCOL_VERSION: u16 = 2;
 const MAX_MESSAGE_BYTES: usize = 16 * 1024;

@@ -1,3 +1,22 @@
+# Production portal lifecycle integrated; Flatpak gate remains partial
+
+Owner authorized “then make it so” on hdae/flatpak-application-management.
+The actual launcher now prepares scoped bus/document/GTK/accessibility services,
+removes the FUSE device before app execution, and hands service identities to the
+actual supervisor for failure/teardown. Policy and native capability catalog expose
+default-on, administrator-restrictable FUSE. Ephemeral preserves staged runtime
+mounts through OverlayFS. Host processes remain trusted; no host-secrecy detour.
+
+[Production evidence](gates-todo/6.98-flatpak-application-management/evidence/production-portals.md)
+passes real editor Open/Save with UID1000/NNP1/CapEff0, FUSE denial, supervised crash
+cleanup and missing executable rejection. Linux tests/Clippy, host portable tests
+and rpm-check pass. Full B/C/D remain partial. Next: integrate read-only account
+Flatpak payload availability and typed inventory/launch, then native transactions;
+other portal workflows and clean-RPM acceptance still required. No visual acceptance,
+push, merge or review VM deployment. Disposable VM 2224 is used only for tests.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload complete skill,
+required reference and authoritative project files after context shifts.
+
 # Trusted portal startup: real Open/Save passed
 
 Owner authorized trying trusted document-portal preparation after the no-Documents
