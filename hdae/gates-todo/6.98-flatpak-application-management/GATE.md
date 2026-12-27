@@ -210,7 +210,8 @@ reference and authoritative project checkpoint after every context shift.
 Owner approved the scoped document-portal lifecycle adjustment after explanation.
 Scoped startup and functional document checks now pass; a separate local-caller
 control found a pre-existing Workspace boundary failure. Exact next action: owner
-review of evidence/isolation-followup.md before corrective work. B/AC3 remains partial. The visual
+review of [the corrective architecture](../6.975-workspace-host-boundary/evidence/architecture.md)
+before implementation. Its gate preparation is authorized on this branch; B/AC3 remains partial. The visual
 layout is rejected; standard GTK titlebar correction is deployed.
 Catalog, installation, update and data-retention defaults are approved; do not
 ask for those decisions again.

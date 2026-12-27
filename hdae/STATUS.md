@@ -1,3 +1,23 @@
+# Workspace corrective architecture ready for review
+
+Owner authorized gate/architecture preparation and then explicitly required the
+same branch: hdae/flatpak-application-management. Created
+[gates-todo/6.975-workspace-host-boundary/GATE.md](gates-todo/6.975-workspace-host-boundary/GATE.md).
+Its architecture compares OS policy confinement preserving current identities/root
+with distinct kernel identities that would change isolated root semantics.
+Recommendation: bounded policy feasibility first, subject to owner approval.
+No corrective runtime implementation, policy mutation or deployment is authorized
+or performed. Exact next action: owner architecture choice; then implement only
+the accepted scope. Flatpak 6.98 B/AC3 remains partial at this dependency.
+
+Functional portal proof and regression are committed as c728f5b. Eight isolated
+Workspace document runs, strict Clippy and package lifecycle regression passed;
+these are not security acceptance. Detailed local-caller/control evidence remains
+private at /tmp/outpost-flatpak-private-review. Disposable VM 2224 and its overlay
+are removed; review VM 2222 is unchanged. Nothing pushed or merged.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload full skill, required
+reference and authoritative checkpoint after every context shift.
+
 # Flatpak B: document feasibility passes; isolation follow-up needs direction
 
 Approved trusted startup now has real document-grant evidence in two concurrent

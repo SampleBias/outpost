@@ -39,3 +39,6 @@ as an implementation. Neither result establishes the missing local-caller bounda
 
 Owner authorized gate and architecture preparation, then explicitly retained the
 current branch. Corrective implementation still requires architecture review.
+
+Preparation is now recorded in [gate 6.975](../../6.975-workspace-host-boundary/GATE.md);
+that gate owns architecture choices, acceptance criteria and next actions.

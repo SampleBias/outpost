@@ -175,3 +175,11 @@ review of that proof precedes full native UI implementation, followed by clean
 installation and final human acceptance. Deferred portal mediation and privileged
 transaction work require explicit scope reconciliation, not implicit activation.
 The gate manifest owns tasks, acceptance mapping and outstanding choices.
+
+## Workspace local-process corrective checkpoint
+
+Owner authorized [6.975 preparation](gates-todo/6.975-workspace-host-boundary/GATE.md)
+on the existing Flatpak branch after an unchanged-launcher control reproduced a
+boundary failure. Architecture review precedes implementation; verified acceptance
+precedes resuming Flatpak 6.98 B product integration. This adds no authorization for
+policy changes, mapped identities, runtime replacement or publication.
