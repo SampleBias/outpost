@@ -1125,9 +1125,8 @@ fn applications_panel(
     panel.add_css_class("outpost-wide-panel");
     panel.add_css_class("outpost-applications-panel");
     let search = ui::search_field("Search installed apps");
-    panel.append(&search);
     let manager = applications::Manager::new(workspace, &search);
-    panel.append(manager.root());
+    manager.attach_to(&panel);
     let launcher = manager.launcher();
     let categories = GtkBox::new(Orientation::Horizontal, 8);
     launcher.append(&categories);
@@ -1135,7 +1134,7 @@ fn applications_panel(
     let buttons = Rc::new(std::cell::RefCell::new(Vec::<Button>::new()));
     for name in ["Favorites", "All", "Work", "Create", "Games", "System"] {
         let b = Button::with_label(name);
-        b.add_css_class("outpost-tab");
+        b.add_css_class("outpost-app-filter");
         if name == "Favorites" {
             b.add_css_class("active");
         }
@@ -1239,23 +1238,24 @@ fn applications_panel(
                 add_catalog_application_file_drop(&card, &status, workspace, &spec);
                 let overlay = gtk::Overlay::new();
                 overlay.set_child(Some(&card));
-                let menu = gtk::MenuButton::new();
-                menu.set_icon_name("view-more-symbolic");
-                menu.set_tooltip_text(Some(&format!("Options for {}", spec.title)));
-                menu.set_halign(Align::End);
-                menu.set_valign(Align::Start);
-                menu.add_css_class("outpost-app-menu");
-                let pop = gtk::Popover::new();
-                let options = GtkBox::new(Orientation::Vertical, 6);
+                overlay.add_css_class("outpost-app-tile");
+                let options = GtkBox::new(Orientation::Horizontal, 4);
+                options.add_css_class("outpost-app-actions");
+                options.set_halign(Align::End);
+                options.set_valign(Align::Start);
                 let starred = favorites.contains(&spec.id);
-                let star = Button::with_label(if starred {
+                let star = Button::from_icon_name(if starred {
+                    "starred-symbolic"
+                } else {
+                    "non-starred-symbolic"
+                });
+                star.set_tooltip_text(Some(if starred {
                     "Remove from favorites"
                 } else {
                     "Add to favorites"
-                });
+                }));
                 let id = spec.id.clone();
                 let m = manager.clone();
-                let p = pop.clone();
                 let status = status.clone();
                 star.connect_clicked(move |_| {
                     let command = format!(
@@ -1263,52 +1263,34 @@ fn applications_panel(
                         if starred { "disabled" } else { "enabled" }
                     );
                     match send_command(&command) {
-                        Ok(()) => {
-                            p.popdown();
-                            m.refresh_launcher();
-                        }
+                        Ok(()) => m.refresh_launcher(),
                         Err(e) => show_workflow_error(&status, &e),
                     }
                 });
                 options.append(&star);
-                let remove = Button::with_label("Uninstall…");
+                let remove = Button::from_icon_name("user-trash-symbolic");
+                remove.set_tooltip_text(Some("Remove application"));
                 match &spec.launch {
                     workflows::ApplicationLaunch::Flatpak { scope, reference } => {
-                        let label = Label::new(Some(if scope == "user" {
-                            "Installed for your account"
-                        } else {
-                            "System-wide · Authorization may be required"
-                        }));
-                        label.set_wrap(true);
-                        options.append(&label);
                         let m = manager.clone();
-                        let p = pop.clone();
                         let scope = scope.clone();
                         let reference = reference.clone();
                         let title = spec.title.clone();
-                        remove.connect_clicked(move |_| {
-                            p.popdown();
-                            m.uninstall(&scope, &reference, &title);
-                        });
+                        remove.connect_clicked(move |_| m.uninstall(&scope, &reference, &title));
                     }
                     _ => {
                         remove.set_sensitive(false);
-                        options.append(&Label::new(Some("System application")));
-                        let explanation = Label::new(Some("Managed by the operating system"));
-                        explanation.add_css_class("outpost-card-detail");
-                        options.append(&explanation);
+                        remove.set_tooltip_text(Some("Managed by the operating system"));
                     }
                 }
                 options.append(&remove);
-                pop.set_child(Some(&options));
-                menu.set_popover(Some(&pop));
-                overlay.add_overlay(&menu);
+                overlay.add_overlay(&options);
                 grid.insert(&overlay, -1);
             }
             status.set_visible(count == 0);
             if count == 0 {
                 status.set_text(if query.is_empty() && selected == "Favorites" {
-                    "No favorites yet. Open All and use an app's menu to add one."
+                    "No favorites yet. Open All and hover or focus an app and select its star."
                 } else {
                     "No installed applications match. Search Discover to find more."
                 });

@@ -278,8 +278,19 @@ fn run(cancel: &gio::Cancellable, rx: mpsc::Receiver<bool>) -> Result<()> {
                 let c = cancel.clone();
                 let action = action.clone();
                 move |t| {
-                    let mut details = format!("Confirm {action}. Application data is retained.\n");
-                    for op in t.operations() {
+                    let operations = t.operations();
+                    let bytes: u64 = operations.iter().map(|op| op.download_size()).sum();
+                    let mut summary = if action == "remove" {
+                        "The application will be removed. Your saved data will be kept.".to_owned()
+                    } else {
+                        format!(
+                            "Download: {:.1} MB · {} components",
+                            bytes as f64 / 1_000_000.0,
+                            operations.len()
+                        )
+                    };
+                    let mut details = String::new();
+                    for op in operations {
                         details.push_str(&format!(
                             "\n{} — {} bytes download\n",
                             op.get_ref().unwrap_or_default(),
@@ -294,6 +305,14 @@ fn run(cancel: &gio::Cancellable, rx: mpsc::Receiver<bool>) -> Result<()> {
                             ] {
                                 if let Ok(value) = meta.string("Context", key) {
                                     details.push_str(&format!("{label}: {value}\n"));
+                                    if action != "remove"
+                                        && op.get_ref().is_some_and(|r| r.starts_with("app/"))
+                                    {
+                                        summary.push_str(&format!(
+                                            "\n{label}: {}",
+                                            value.trim_end_matches(';').replace(';', ", ")
+                                        ));
+                                    }
                                 }
                             }
                         }
@@ -302,6 +321,7 @@ fn run(cancel: &gio::Cancellable, rx: mpsc::Receiver<bool>) -> Result<()> {
                             break;
                         }
                     }
+                    let details = format!("{summary}\n\nDetails\n{details}");
                     consent(details, &rx, &c)
                 }
             });

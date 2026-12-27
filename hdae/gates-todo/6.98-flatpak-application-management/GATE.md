@@ -419,3 +419,23 @@ and installed-worker catalog smoke pass; [evidence](evidence/storefront.md)
 records results and temporary-build recovery. Signed implementation commits:
 c56fa97, 78816c4, 6bb9c6b, 713fb49. Next: owner UI review after login. Remaining
 B/D criteria remain partial; no release, publication or gate closure.
+
+## Owner-approved quieter browsing and installation refinement
+Owner approved a heading-level Your apps/Discover/Updates segmented control,
+secondary category chips, spacious Discover category tiles with one expanded
+category at a time, category-specific sorting and an explicit optional search
+scope. Favorites still opens first. Only real available sort data may be shown;
+current catalog supplies names but no ranking metrics. Replace app menus with
+hover/focus star and remove icons; OS-managed removal stays disabled/explained.
+Owner also requested a simpler installation/confirmation experience. Preserve
+explicit transaction and new-source consent while showing a concise download
+and application-access summary, expandable dependency details, named action
+buttons and progress at the selected install action.
+
+Implementation is on the existing branch with shared GTK widgets/tokens. Planned
+signed delivery: coherent UI/transaction refinement and regression coverage;
+verification/deployment record. Native tests cover category expansion/collapse,
+A–Z/Z–A order, all-catalog versus category search, explicit consent, installed
+grid geometry and disabled system removal. Portable tests/lint and RPM checks
+supplement native Linux checks. Build/deploy to the existing review VM, retain
+configuration, then stop for owner visual review. No gate closure or publication.

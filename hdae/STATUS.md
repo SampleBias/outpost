@@ -1,3 +1,16 @@
+# Applications refinement in verification
+
+Owner approved quieter category browsing, separate navigation/filter hierarchy,
+hover/focus star and remove actions, and a simpler install confirmation. Changes
+are implemented on hdae/flatpak-application-management. Portable shell tests (62),
+strict Clippy and rpm-check pass; native GTK journeys pass. Final shared-header
+captures and Linux Flatpak worker lint are running before signed commit and
+standard RPM deployment to VM 2222. Existing configuration will be retained.
+
+Gate 6.98 remains partial/open; stop after deployment for owner UI review.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload the full skill,
+required reference and authoritative checkpoint after any context shift.
+
 # Applications storefront deployed for owner review
 
 The approved Applications interface is deployed on review VM 2222 as

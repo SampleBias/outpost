@@ -194,7 +194,9 @@ struct State {
     launcher: Box_,
     content: Box_,
     scroll: gtk::ScrolledWindow,
-    browse_all: Cell<bool>,
+    navigation: Box_,
+    category_only: Cell<bool>,
+    reverse_sort: Cell<bool>,
     stack: gtk::Stack,
     search: gtk::SearchEntry,
     status: Label,
@@ -212,6 +214,7 @@ struct State {
     transaction_control: RefCell<Option<mpsc::Sender<String>>>,
     busy: Cell<bool>,
     transaction_name: RefCell<String>,
+    transaction_button: RefCell<Option<Button>>,
     refresh: RefCell<Option<Rc<dyn Fn()>>>,
     reset_launcher: RefCell<Option<Rc<dyn Fn()>>>,
     workspace: usize,
@@ -222,7 +225,8 @@ impl Manager {
         root.add_css_class("outpost-storefront");
         root.set_vexpand(true);
         let nav = row(8);
-        root.append(&nav);
+        nav.set_valign(Align::Center);
+        nav.add_css_class("outpost-app-navigation");
         let launcher = column(12);
         let content = column(16);
         content.add_css_class("outpost-store-content");
@@ -258,7 +262,9 @@ impl Manager {
             launcher,
             content,
             scroll,
-            browse_all: Cell::new(false),
+            navigation: nav.clone(),
+            category_only: Cell::new(false),
+            reverse_sort: Cell::new(false),
             stack,
             search: search.clone(),
             status,
@@ -276,6 +282,7 @@ impl Manager {
             transaction_control: RefCell::new(None),
             busy: Cell::new(false),
             transaction_name: RefCell::new(String::new()),
+            transaction_button: RefCell::new(None),
             refresh: RefCell::new(None),
             reset_launcher: RefCell::new(None),
             workspace,
@@ -286,7 +293,7 @@ impl Manager {
             ("Updates", "updates"),
         ] {
             let b = action(name);
-            b.add_css_class("outpost-tab");
+            b.add_css_class("outpost-nav-button");
             if id == "launcher" {
                 b.add_css_class("active");
             }
@@ -303,10 +310,8 @@ impl Manager {
             });
             nav.append(&b);
         }
-        let spacer = row(0);
-        spacer.set_hexpand(true);
-        nav.append(&spacer);
-        let settings = action("Software settings");
+        let settings = Button::from_icon_name("emblem-system-symbolic");
+        settings.set_tooltip_text(Some("Software settings"));
         let st = s.clone();
         settings.connect_clicked(move |_| st.show("sources"));
         nav.append(&settings);
@@ -328,8 +333,16 @@ impl Manager {
         });
         Self(s)
     }
-    pub fn root(&self) -> &Box_ {
-        &self.0.root
+    pub fn attach_to(&self, panel: &Box_) {
+        let heading = panel.first_child().expect("panel title");
+        panel.remove(&heading);
+        let header = row(24);
+        heading.set_hexpand(true);
+        header.append(&heading);
+        header.append(&self.0.navigation);
+        panel.append(&header);
+        panel.append(&self.0.search);
+        panel.append(&self.0.root);
     }
     pub fn launcher(&self) -> &Box_ {
         &self.0.launcher
@@ -386,7 +399,8 @@ impl State {
         *self.view.borrow_mut() = view.into();
         self.search.set_text("");
         self.limit.set(48);
-        self.browse_all.set(false);
+        self.category_only.set(false);
+        self.reverse_sort.set(false);
         *self.category.borrow_mut() = "All categories".into();
         self.search.set_placeholder_text(Some(match view {
             "launcher" => "Search installed apps",
@@ -497,222 +511,180 @@ impl State {
         };
         let query = self.search.text();
         let selected = self.category.borrow().clone();
-        let filtered: Vec<App> = all
+        let mut filtered: Vec<App> = all
             .iter()
             .filter(|a| {
                 a.matches(&query)
-                    && (!query.is_empty()
-                        || selected == "All categories"
+                    && (selected == "All categories"
+                        || (!query.is_empty() && !self.category_only.get())
                         || a.category() == selected)
             })
             .cloned()
             .collect();
+        filtered.sort_by_key(|a| a.name.to_lowercase());
+        if self.reverse_sort.get() {
+            filtered.reverse();
+        }
+        let all = all.clone();
         drop(cache);
         crate::remove_box_children(&self.content);
-        if view == "discover" {
-            let heading = row(12);
-            let t = label(
-                if selected == "All categories" {
-                    "Find your next favorite"
-                } else {
-                    &selected
-                },
-                "outpost-section-title",
-            );
-            t.set_hexpand(true);
-            heading.append(&t);
-            let browse = action("Browse all apps");
-            let s = self.clone();
-            browse.connect_clicked(move |_| {
-                *s.category.borrow_mut() = "All categories".into();
-                s.limit.set(48);
-                s.browse_all.set(true);
-                s.render();
-            });
-            heading.append(&browse);
-            self.content.append(&heading);
-            if query.is_empty() && selected == "All categories" && !self.browse_all.get() {
-                let art = row(12);
-                art.set_homogeneous(true);
-                for (title, cat, path) in [
-                    ("Play something new", "Games", "orbital-frontier"),
-                    ("Make something great", "Graphics", "aurora-fold"),
-                    ("Get into your flow", "Work", "moss-circuit"),
-                ] {
-                    let b = Button::new();
-                    b.add_css_class("outpost-store-feature");
-                    let overlay = gtk::Overlay::new();
-                    overlay.set_overflow(gtk::Overflow::Hidden);
-                    let picture = crate::background_preview::picture(std::path::PathBuf::from(
-                        format!("/usr/share/outpost/backgrounds/{path}.png"),
+        if view == "discover" && query.is_empty() {
+            self.content
+                .append(&label("Browse categories", "outpost-section-title"));
+            let categories = [
+                ("Games", "applications-games-symbolic"),
+                ("Work", "x-office-document-symbolic"),
+                ("Graphics", "applications-graphics-symbolic"),
+                ("Development", "applications-engineering-symbolic"),
+                ("Audio & video", "applications-multimedia-symbolic"),
+                ("Internet", "web-browser-symbolic"),
+                ("Learning", "accessories-dictionary-symbolic"),
+                ("Utilities", "applications-utilities-symbolic"),
+            ];
+            for group in categories.chunks(3) {
+                let tiles = gtk::Grid::new();
+                tiles.set_column_homogeneous(true);
+                tiles.set_column_spacing(20);
+                tiles.set_row_spacing(20);
+                tiles.set_hexpand(true);
+                for (i, (cat, icon)) in group.iter().enumerate() {
+                    let tile = Button::new();
+                    tile.add_css_class("outpost-store-category");
+                    if selected == *cat {
+                        tile.add_css_class("active");
+                    }
+                    let body = column(12);
+                    let image = gtk::Image::from_icon_name(icon);
+                    image.set_pixel_size(32);
+                    image.set_halign(Align::Start);
+                    body.append(&image);
+                    body.append(&label(cat, "outpost-card-title"));
+                    body.append(&label(
+                        &format!(
+                            "{} apps",
+                            all.iter().filter(|a| a.category() == *cat).count()
+                        ),
+                        "outpost-card-detail",
                     ));
-                    picture.set_can_shrink(true);
-                    picture.set_keep_aspect_ratio(false);
-                    picture.set_size_request(200, 135);
-                    overlay.set_child(Some(&picture));
-                    let caption = column(4);
-                    caption.add_css_class("outpost-store-feature-caption");
-                    caption.set_valign(Align::End);
-                    caption.append(&label(title, "outpost-section-title"));
-                    caption.append(&label(cat, "outpost-card-detail"));
-                    overlay.add_overlay(&caption);
-                    b.set_child(Some(&overlay));
+                    tile.set_child(Some(&body));
+                    tile.set_hexpand(true);
+                    tile.set_tooltip_text(Some(&format!("Browse {cat}")));
                     let s = self.clone();
-                    b.connect_clicked(move |_| {
-                        *s.category.borrow_mut() = cat.into();
+                    let cat = cat.to_string();
+                    tile.connect_clicked(move |_| {
+                        *s.category.borrow_mut() = cat.clone();
+                        s.category_only.set(false);
+                        s.limit.set(48);
                         s.render();
                     });
-                    art.append(&b);
+                    tiles.attach(&tile, i as i32, 0, 1, 1);
                 }
-                self.content.append(&art);
+                if group.len() < 3 {
+                    let spacer = row(0);
+                    spacer.set_hexpand(true);
+                    tiles.attach(&spacer, 2, 0, 1, 1);
+                }
+                self.content.append(&tiles);
+                if group.iter().any(|(cat, _)| *cat == selected) {
+                    self.results_heading(&selected, true);
+                    self.add_results(&filtered);
+                }
             }
-            let categories = row(4);
-            for cat in [
-                "All categories",
-                "Games",
-                "Work",
-                "Graphics",
-                "Development",
-                "Audio & video",
-                "Internet",
-                "Learning",
-                "Utilities",
-            ] {
-                let b = action(cat);
-                b.add_css_class("outpost-tab");
-                if cat == selected {
-                    b.add_css_class("active");
+        } else {
+            if view == "discover" {
+                self.results_heading("Search results", selected != "All categories");
+                if selected != "All categories" {
+                    let check =
+                        gtk::CheckButton::with_label(&format!("This category only · {selected}"));
+                    check.set_active(self.category_only.get());
+                    let s = self.clone();
+                    check.connect_toggled(move |b| {
+                        s.category_only.set(b.is_active());
+                        s.limit.set(48);
+                        s.render();
+                    });
+                    self.content.append(&check);
                 }
+            } else {
+                let heading = row(10);
+                let title = label(
+                    &format!("{} updates available", filtered.len()),
+                    "outpost-section-title",
+                );
+                title.set_hexpand(true);
+                heading.append(&title);
+                let b = action("Update all");
+                b.set_sensitive(!self.busy.get() && !filtered.is_empty());
                 let s = self.clone();
                 b.connect_clicked(move |_| {
-                    *s.category.borrow_mut() = cat.into();
-                    s.limit.set(48);
-                    s.render();
+                    s.transact(vec!["update-all".into(), s.scope()], "Update applications")
                 });
-                categories.append(&b);
+                heading.append(&b);
+                self.content.append(&heading);
             }
-            let sc = gtk::ScrolledWindow::builder()
-                .hscrollbar_policy(gtk::PolicyType::Automatic)
-                .vscrollbar_policy(gtk::PolicyType::Never)
-                .child(&categories)
-                .build();
-            self.content.append(&sc);
-        } else {
-            let heading = row(10);
-            let l = label(
-                &format!("{} updates available", filtered.len()),
-                "outpost-section-title",
-            );
-            l.set_hexpand(true);
-            heading.append(&l);
-            let b = action("Update all");
-            b.set_sensitive(!self.busy.get() && !filtered.is_empty());
+            self.add_results(&filtered);
+        }
+    }
+    fn results_heading(self: &Rc<Self>, title: &str, collapse: bool) {
+        let h = row(12);
+        h.add_css_class("outpost-category-heading");
+        let title = label(title, "outpost-section-title");
+        title.set_hexpand(true);
+        h.append(&title);
+        let sort_label = label("Sort by", "outpost-card-detail");
+        sort_label.set_wrap(false);
+        h.append(&sort_label);
+        let sort = gtk::DropDown::from_strings(&["Name A–Z", "Name Z–A"]);
+        sort.set_selected(u32::from(self.reverse_sort.get()));
+        let s = self.clone();
+        sort.connect_selected_notify(move |b| {
+            s.reverse_sort.set(b.selected() == 1);
+            s.render();
+        });
+        h.append(&sort);
+        if collapse {
+            let b = action("Collapse");
             let s = self.clone();
             b.connect_clicked(move |_| {
-                s.transact(vec!["update-all".into(), s.scope()], "Update applications")
+                *s.category.borrow_mut() = "All categories".into();
+                s.category_only.set(false);
+                s.render();
             });
-            heading.append(&b);
-            self.content.append(&heading);
-            self.content.append(&label(
-                "Running apps stay open. Reopen them after updating to use the new version.",
-                "outpost-card-detail",
-            ));
+            h.append(&b);
         }
-        self.add_results(
-            &filtered,
-            view == "discover"
-                && query.is_empty()
-                && selected == "All categories"
-                && !self.browse_all.get(),
-        );
+        self.content.append(&h);
     }
-    fn add_results(self: &Rc<Self>, apps: &[App], collections: bool) {
+    fn add_results(self: &Rc<Self>, apps: &[App]) {
         self.content.append(&label(
-            &format!("{} applications · Alphabetical", apps.len()),
+            &format!("{} applications", apps.len()),
             "outpost-card-detail",
         ));
         if apps.is_empty() {
-            self.content.append(&label("No matching applications. Try a shorter search or check Software settings for enabled sources.","outpost-card-detail"));
+            self.content.append(&label(
+                "No matching applications. Try a shorter search or another category.",
+                "outpost-card-detail",
+            ));
             return;
         }
-        if collections {
-            for cat in [
-                "Games",
-                "Work",
-                "Graphics",
-                "Development",
-                "Audio & video",
-                "Internet",
-                "Learning",
-                "Utilities",
-            ] {
-                let group: Vec<_> = apps.iter().filter(|a| a.category() == cat).collect();
-                if group.is_empty() {
-                    continue;
-                }
-                let h = row(8);
-                let title = label(cat, "outpost-section-title");
-                title.set_hexpand(true);
-                h.append(&title);
-                let see = action(&format!("See all {} →", group.len()));
-                let s = self.clone();
-                see.connect_clicked(move |_| {
-                    *s.category.borrow_mut() = cat.into();
-                    s.limit.set(48);
-                    s.render();
-                });
-                h.append(&see);
-                self.content.append(&h);
-                let strip = row(12);
-                for app in group.into_iter().take(8) {
-                    let card = self.card(app);
-                    card.set_width_request(260);
-                    strip.append(&card);
-                }
-                let sc = gtk::ScrolledWindow::builder()
-                    .hscrollbar_policy(gtk::PolicyType::Automatic)
-                    .vscrollbar_policy(gtk::PolicyType::Never)
-                    .child(&strip)
-                    .build();
-                for (icon, name, direction) in [
-                    ("go-previous-symbolic", "Previous applications", -1.0),
-                    ("go-next-symbolic", "More applications", 1.0),
-                ] {
-                    let arrow = Button::from_icon_name(icon);
-                    arrow.set_tooltip_text(Some(name));
-                    arrow.add_css_class("outpost-software-action");
-                    let adjustment = sc.hadjustment();
-                    arrow.connect_clicked(move |_| {
-                        adjustment.set_value(
-                            adjustment.value() + direction * adjustment.page_size() * 0.8,
-                        )
-                    });
-                    h.append(&arrow);
-                }
-                self.content.append(&sc);
-            }
-        } else {
-            let flow = gtk::FlowBox::new();
-            flow.set_selection_mode(gtk::SelectionMode::None);
-            flow.set_homogeneous(true);
-            flow.set_min_children_per_line(1);
-            flow.set_max_children_per_line(3);
-            flow.set_column_spacing(12);
-            flow.set_row_spacing(12);
-            for a in apps.iter().take(self.limit.get()) {
-                flow.insert(&self.card(a), -1);
-            }
-            self.content.append(&flow);
-            if apps.len() > self.limit.get() {
-                let b = action("Show more applications");
-                let s = self.clone();
-                b.connect_clicked(move |_| {
-                    s.limit.set(s.limit.get() + 48);
-                    crate::remove_box_children(&s.content);
-                    s.render();
-                });
-                self.content.append(&b);
-            }
+        let flow = gtk::FlowBox::new();
+        flow.set_selection_mode(gtk::SelectionMode::None);
+        flow.set_homogeneous(true);
+        flow.set_min_children_per_line(1);
+        flow.set_max_children_per_line(3);
+        flow.set_column_spacing(16);
+        flow.set_row_spacing(16);
+        for a in apps.iter().take(self.limit.get()) {
+            flow.insert(&self.card(a), -1);
+        }
+        self.content.append(&flow);
+        if apps.len() > self.limit.get() {
+            let b = action("Show more applications");
+            let s = self.clone();
+            b.connect_clicked(move |_| {
+                s.limit.set(s.limit.get() + 48);
+                s.render();
+            });
+            self.content.append(&b);
         }
     }
     fn card(self: &Rc<Self>, app: &App) -> Box_ {
@@ -780,6 +752,12 @@ impl State {
                     Err(e) => s.load_error(&e),
                 }
             } else {
+                if s.busy.get() {
+                    return;
+                }
+                button.set_label("Preparing…");
+                button.set_sensitive(false);
+                *s.transaction_button.borrow_mut() = Some(button.clone());
                 let mut args = vec![verb.to_lowercase(), a.scope.clone()];
                 if verb == "Install" {
                     args.push(a.origin.clone());
@@ -882,6 +860,9 @@ impl State {
                 match rx.try_recv() {
                     Ok(Event::Progress { percent, message }) => {
                         s.progress.set_fraction(f64::from(percent) / 100.);
+                        if let Some(b) = s.transaction_button.borrow().as_ref() {
+                            b.set_label(&format!("{percent}%"));
+                        }
                         s.status
                             .set_text(&format!("{} · {message}", s.transaction_name.borrow()));
                     }
@@ -912,6 +893,7 @@ impl State {
     }
     fn finish(self: &Rc<Self>, failed: bool) {
         self.busy.set(false);
+        self.transaction_button.borrow_mut().take();
         self.transaction_control.borrow_mut().take();
         self.progress.set_visible(false);
         self.cancel.set_visible(false);
@@ -941,24 +923,63 @@ impl State {
             &self.transaction_name.borrow(),
             "outpost-section-title",
         ));
-        let l = label(message, "outpost-card-detail");
+        self.progress.set_visible(false);
+        self.cancel.set_visible(false);
+        if let Some(b) = self.transaction_button.borrow().as_ref() {
+            b.set_label("Review install");
+        }
+        let (summary, details) = message.split_once("\n\nDetails\n").unwrap_or((message, ""));
+        let l = label(summary, "outpost-card-detail");
         l.set_selectable(true);
         let scroll = gtk::ScrolledWindow::builder()
-            .min_content_height(100)
-            .max_content_height(200)
+            .max_content_height(180)
             .propagate_natural_height(true)
             .child(&l)
             .build();
         self.consent.append(&scroll);
+        if !details.is_empty() {
+            let expander = gtk::Expander::new(Some("Technical details"));
+            let text = label(details, "outpost-card-detail");
+            text.set_selectable(true);
+            let sc = gtk::ScrolledWindow::builder()
+                .max_content_height(140)
+                .propagate_natural_height(true)
+                .child(&text)
+                .build();
+            expander.set_child(Some(&sc));
+            self.consent.append(&expander);
+        }
         let buttons = row(10);
-        for (name, reply) in [("Cancel", "reject\n"), ("Confirm", "accept\n")] {
+        buttons.set_halign(Align::End);
+        let verb = if message.starts_with("Add ") {
+            "Add source"
+        } else {
+            match self
+                .transaction_name
+                .borrow()
+                .split_whitespace()
+                .next()
+                .unwrap_or("")
+            {
+                "Install" => "Install",
+                "Uninstall" => "Remove",
+                "Update" => "Update",
+                _ => "Continue",
+            }
+        };
+        for (name, reply) in [("Cancel", "reject\n"), (verb, "accept\n")] {
             let b = action(name);
+            if reply == "accept\n" {
+                b.add_css_class("suggested-action");
+            }
             let s = self.clone();
             b.connect_clicked(move |_| {
                 if let Some(tx) = s.transaction_control.borrow().as_ref() {
                     let _ = tx.send(reply.into());
                 }
                 s.consent.set_visible(false);
+                s.progress.set_visible(true);
+                s.cancel.set_visible(true);
             });
             buttons.append(&b);
         }
@@ -1219,8 +1240,7 @@ mod tests {
         s.cache.borrow_mut().insert("discover:user".into(), apps);
         let panel = crate::ui::large_panel("Applications", "");
         panel.add_css_class("outpost-panel-surface");
-        panel.append(&search);
-        panel.append(manager.root());
+        manager.attach_to(&panel);
         let provider = gtk::CssProvider::new();
         provider.load_from_data(
             &(outpost_tokens::gtk_theme_stylesheet()
@@ -1245,36 +1265,104 @@ mod tests {
         );
         settle();
         capture(&window, "discover");
-        *s.category.borrow_mut() = "Games".into();
-        search.set_text("App149");
-        settle();
-        let widgets = descendants(s.content.upcast_ref());
-        assert!(widgets.iter().any(|w| {
-            w.clone()
-                .downcast::<Label>()
-                .is_ok_and(|l| l.text() == "Application 149")
-        }));
-        assert!(!widgets.iter().any(|w| {
-            w.clone()
-                .downcast::<Label>()
-                .is_ok_and(|l| l.text() == "Application 000")
-        }));
-        search.set_text("");
-        let browse = descendants(s.content.upcast_ref())
+        let app_names = || {
+            descendants(s.content.upcast_ref())
+                .into_iter()
+                .filter_map(|w| w.downcast::<Label>().ok())
+                .map(|l| l.text().to_string())
+                .filter(|t| t.starts_with("Application "))
+                .collect::<Vec<_>>()
+        };
+        assert!(
+            app_names().is_empty(),
+            "category overview must not show app collections"
+        );
+        let games = descendants(s.content.upcast_ref())
             .into_iter()
             .find_map(|w| {
                 w.downcast::<Button>()
                     .ok()
-                    .filter(|b| b.label().as_deref() == Some("Browse all apps"))
+                    .filter(|b| b.tooltip_text().as_deref() == Some("Browse Games"))
             })
             .unwrap();
-        browse.emit_clicked();
+        games.emit_clicked();
         settle();
-        assert!(descendants(s.content.upcast_ref()).iter().any(|w| {
+        assert_eq!(app_names().len(), 48);
+        assert_eq!(app_names()[0], "Application 000");
+        assert!(
+            app_names()
+                .iter()
+                .all(|n| n[12..].parse::<usize>().unwrap() % 2 == 0)
+        );
+        capture(&window, "category");
+        let sort = descendants(s.content.upcast_ref())
+            .into_iter()
+            .find_map(|w| w.downcast::<gtk::DropDown>().ok())
+            .unwrap();
+        sort.set_selected(1);
+        assert_eq!(app_names()[0], "Application 148");
+        search.set_text("App149");
+        settle();
+        assert_eq!(app_names(), ["Application 149"]);
+        let check = descendants(s.content.upcast_ref())
+            .into_iter()
+            .find_map(|w| w.downcast::<gtk::CheckButton>().ok())
+            .unwrap();
+        check.set_active(true);
+        assert!(app_names().is_empty());
+        search.set_text("");
+        settle();
+        let collapse = descendants(s.content.upcast_ref())
+            .into_iter()
+            .find_map(|w| {
+                w.downcast::<Button>()
+                    .ok()
+                    .filter(|b| b.label().as_deref() == Some("Collapse"))
+            })
+            .unwrap();
+        collapse.emit_clicked();
+        assert!(app_names().is_empty());
+        // Consent is concise, retains complete details, and sends only explicit acceptance.
+        let (tx, rx) = mpsc::channel();
+        *s.transaction_control.borrow_mut() = Some(tx);
+        *s.transaction_name.borrow_mut() = "Install Example".into();
+        s.ask("Download: 2.0 MB · 2 components\nFiles: home\n\nDetails\napp/org.example.App/aarch64/stable");
+        assert!(!s.cancel.is_visible());
+        let expander = descendants(s.consent.upcast_ref())
+            .into_iter()
+            .find_map(|w| w.downcast::<gtk::Expander>().ok())
+            .unwrap();
+        assert!(!expander.is_expanded());
+        assert!(rx.try_recv().is_err());
+        settle();
+        capture(&window, "confirmation");
+        let accept = descendants(s.consent.upcast_ref())
+            .into_iter()
+            .find_map(|w| {
+                w.downcast::<Button>()
+                    .ok()
+                    .filter(|b| b.label().as_deref() == Some("Install"))
+            })
+            .unwrap();
+        accept.emit_clicked();
+        assert_eq!(rx.try_recv().unwrap(), "accept\n");
+        assert!(!s.consent.is_visible());
+        s.ask("Add dependency source example?\nhttps://example.test/repo");
+        assert!(descendants(s.consent.upcast_ref()).iter().any(|w| {
             w.clone()
                 .downcast::<Button>()
-                .is_ok_and(|b| b.label().as_deref() == Some("Show more applications"))
+                .is_ok_and(|b| b.label().as_deref() == Some("Add source"))
         }));
+        let reject = descendants(s.consent.upcast_ref())
+            .into_iter()
+            .find_map(|w| {
+                w.downcast::<Button>()
+                    .ok()
+                    .filter(|b| b.label().as_deref() == Some("Cancel"))
+            })
+            .unwrap();
+        reject.emit_clicked();
+        assert_eq!(rx.try_recv().unwrap(), "reject\n");
         let app = s.cache.borrow()["discover:user"][0].clone();
         s.details(&app);
         settle();

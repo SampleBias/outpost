@@ -545,6 +545,25 @@ fn applications_use_equal_full_width_tiles_and_reset_favorites() {
         children.push(c.clone());
         child = c.next_sibling();
     }
+    assert!(button("Favorites").has_css_class("outpost-app-filter"));
+    assert!(button("Your apps").has_css_class("outpost-nav-button"));
+    let widgets = descendants(flow.upcast_ref());
+    assert!(!widgets.iter().any(|w| w.is::<gtk::MenuButton>()));
+    assert!(
+        widgets
+            .iter()
+            .any(|w| w
+                .clone()
+                .downcast::<Button>()
+                .is_ok_and(|b| b.tooltip_text().as_deref()
+                    == Some("Managed by the operating system")
+                    && !b.is_sensitive()))
+    );
+    assert!(widgets.iter().any(|w| {
+        w.clone()
+            .downcast::<Button>()
+            .is_ok_and(|b| b.tooltip_text().as_deref() == Some("Add to favorites"))
+    }));
     assert!(children.len() >= 6);
     let width = children[0].width();
     assert!(children.iter().all(|c| (c.width() - width).abs() <= 1));
