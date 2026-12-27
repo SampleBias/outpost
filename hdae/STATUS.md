@@ -1,15 +1,22 @@
-# Storefront visual review before implementation/deployment
+# Approved Applications storefront implementation in verification
 
-Owner authorized the new Applications interface and VM deployment with uniform,
-full-width tiles and removal of the old design preview. Owner then explicitly
-requested revised mockups before implementing the visual changes. This visual
-checkpoint is now the next action. [Revised native GTK mockups](gates-todo/6.98-flatpak-application-management/mockups/storefront-v3/README.md)
-show an open launcher and illustrated category storefront. Locked native build
-and two capture inspections pass. No product changes or VM deployment from this
-task; unfinished catalog edits were removed. Preserve the separate sleep work.
-Next: owner visual feedback, then resume the authorized implementation and deploy.
-Gate 6.98 remains partial/open. No push, merge or closure.
-Active skill: .agents/skills/hdae-development/SKILL.md; reload after context shifts.
+Owner accepted the revised native direction and authorized implementation and
+VM deployment on hdae/flatpak-application-management. Favorites opens first;
+installed search spans all apps, Discover spans the full catalog, and Updates
+searches update candidates. Account/system Flatpak uninstall stays available;
+OS-managed apps explain their disabled uninstall action. Native collections,
+category browsing, detail galleries, and asynchronous transactions replace the
+old controls. No fabricated rankings. Shared GTK tokens and scoped launch remain.
+
+Metadata/protocol tests pass (Linux worker 4, platform 5); Linux worker strict
+Clippy and host shell strict Clippy pass. Host shell tests: 62 passed, 23 display
+checks ignored. Native Linux GTK storefront and uniform launcher checks pass.
+Metadata commit c56fa97; storefront implementation is ready for its signed commit.
+Next: build/install matching RPM, remove the obsolete preview launcher, and
+verify runtime. Preserve existing configuration and separate sleep work.
+Gate 6.98 remains partial/open; owner UI review follows deployment. No push,
+merge or closure. Active skill: .agents/skills/hdae-development/SKILL.md; reload
+after context shifts.
 
 # Sleep-mode preference implemented on the current branch
 

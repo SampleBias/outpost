@@ -120,23 +120,31 @@ the login form at first sign-in. Existing saved background choices are retained.
 
 ## Installing Flatpak applications
 
-Open **Applications → Install and manage applications** (the Software tile opens
-the same controls). In **Discover**, search for an application, choose **Install**,
-review the source, download and requested access, then choose **Confirm**.
-**Installed → Open** launches it in the current Workspace. Installations are
-shared across your account; isolated Workspaces retain their private app data.
+Open **Applications**. **Your apps** starts on **Favorites** every time. Choose
+**All** to browse installed apps, or search to find any installed app regardless
+of the selected category. An app's options menu offers favorites and uninstall;
+OS-managed apps explain why uninstall is unavailable here.
 
-**Updates** checks for available updates and offers individual updates or
-**Update all**. **Remove** asks for confirmation and keeps application data.
-**Cancel operation** interrupts pending work; completed operations may remain.
-Use **Refresh** after an error to reconcile the installed state. Discover's
-Refresh also downloads fresh catalog metadata. Search narrows the first 100
-matching catalog results.
+**Discover** browses the complete enabled catalog by category. Choose **See all**
+or **Browse all apps**, or search across the catalog. Select an app for its
+description and publisher screenshots, when provided; screenshot arrows navigate
+the gallery and selecting an image enlarges it. Collections are alphabetical;
+no ratings or popularity numbers are inferred from missing source data.
+Choose **Install**, review the actual source, download and requested access,
+then **Confirm**. **Open** launches the installed app in the current Workspace.
+Installations are shared across your account; isolated Workspaces retain their
+private app data.
+
+**Updates** searches available updates and offers individual updates or
+**Update all**. **Uninstall** asks for confirmation and keeps application data.
+Closing the panel does not cancel a download. **Cancel operation** explicitly
+interrupts pending work; completed operations may remain. Errors offer retry.
 
 New unmanaged accounts receive Flathub on first use when no repository is
-configured. **Sources → Add source…** accepts a `.flatpakrepo` file and asks for
-confirmation. **Your account** is the default installation scope; system-wide
-changes use the operating system's authorization. Existing sources are preserved.
+configured. **Software settings → Add source…** accepts a `.flatpakrepo` file and
+asks for confirmation; **Refresh catalog** fetches new metadata. **Your account**
+is the default installation scope; system-wide changes use the operating
+system's authorization. Existing sources are preserved.
 
 This is the first functional management checkpoint. Automatic update scheduling,
 explicit Workspace-data deletion, authenticated enterprise-source qualification,

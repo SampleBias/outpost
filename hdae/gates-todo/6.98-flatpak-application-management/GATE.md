@@ -401,3 +401,11 @@ appear only with genuine metrics. Preserve native GTK/shared tokens and Workspac
 launch boundaries. Implement, verify and deploy to existing review VM as already
 requested, then stop for owner UI review. Planned signed commits: metadata and
 catalog contracts; native storefront/launcher; verification and deployment.
+
+## Storefront verification checkpoint
+The approved production interface and launcher cleanup are implemented.
+[Storefront evidence](evidence/storefront.md) records protocol/parser tests,
+strict lint, RPM input checks and isolated native GTK journeys. Favorites reset,
+full-width equal tiles, installed search across categories and complete-catalog
+browsing pass. Actual catalog metrics are not invented. Next: standard review RPM
+build/deployment and owner visual review. B/C/D remain partial; no gate closure.

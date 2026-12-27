@@ -231,13 +231,6 @@ fn application_catalog_from_dirs(directories: Vec<PathBuf>) -> Vec<CatalogApplic
     applications
 }
 
-pub fn favorites_in_catalog_order<'a>(
-    catalog: &'a [CatalogApplication],
-    ids: &'a [String],
-) -> impl Iterator<Item = &'a CatalogApplication> {
-    catalog.iter().filter(|app| ids.contains(&app.id))
-}
-
 fn catalog_from_static(spec: ApplicationSpec) -> CatalogApplication {
     CatalogApplication {
         id: spec.id.to_owned(),
@@ -303,7 +296,7 @@ fn parse_outpost_desktop_entry_with_id(
     }
     let title = fields.get("Name")?.trim();
     let icon = fields.get("Icon")?.trim();
-    if title.is_empty() || icon.is_empty() {
+    if title == "Applications Design Preview" || title.is_empty() || icon.is_empty() {
         return None;
     }
     let categories = split_list(
@@ -439,19 +432,19 @@ pub fn matches_catalog_application(spec: &CatalogApplication, category: &str, qu
         && matches_owned_text(&spec.title, &spec.keywords, query)
 }
 
-pub fn application_tiles<'a, T>(
-    cards: &'a [(CatalogApplication, T)],
-    category: &'a str,
-    query: &'a str,
-) -> impl Iterator<Item = (i32, i32, &'a T)> {
-    cards
-        .iter()
-        .filter(move |(spec, _)| matches_catalog_application(spec, category, query))
-        .enumerate()
-        .map(|(index, (_, card))| {
-            let index = i32::try_from(index).expect("application count fits i32");
-            (index % 4, index / 4, card)
-        })
+pub fn launcher_matches(
+    spec: &CatalogApplication,
+    favorites: &[String],
+    category: &str,
+    query: &str,
+) -> bool {
+    if !query.is_empty() {
+        matches_catalog_application(spec, "All", query)
+    } else if category == "Favorites" {
+        favorites.contains(&spec.id)
+    } else {
+        matches_catalog_application(spec, category, "")
+    }
 }
 
 pub fn opens_files_panel(spec: ApplicationSpec) -> bool {
@@ -472,10 +465,7 @@ fn matches_text(title: &str, keywords: &[&str], query: &str) -> bool {
 }
 
 fn matches_owned_text(title: &str, keywords: &[String], query: &str) -> bool {
-    let query = query.trim().to_ascii_lowercase();
-    query.is_empty()
-        || title.to_ascii_lowercase().contains(&query)
-        || keywords.iter().any(|keyword| keyword.contains(&query))
+    outpost_platform::flatpak::matches_query(&format!("{title} {}", keywords.join(" ")), query)
 }
 
 #[cfg(test)]
@@ -489,6 +479,14 @@ mod tests {
     };
 
     #[cfg(unix)]
+    #[test]
+    fn installed_search_includes_apps_outside_favorites() {
+        let catalog = application_catalog_from_dirs(vec![]);
+        let app = catalog.iter().find(|a| a.id == "terminal").unwrap();
+        assert!(!super::launcher_matches(app, &[], "Favorites", ""));
+        assert!(super::launcher_matches(app, &[], "Favorites", "terminal"));
+        assert!(super::launcher_matches(app, &[], "Games", "terminal"));
+    }
     #[test]
     fn flatpak_exports_refresh_and_keep_scoped_launch_identity() {
         use std::os::unix::fs::symlink;
@@ -643,26 +641,12 @@ mod tests {
     }
 
     #[test]
-    fn filtered_tiles_fill_each_row_from_the_left() {
-        let cards: Vec<_> = application_catalog_from_dirs(vec![])
-            .into_iter()
-            .map(|app| (app, ()))
-            .collect();
-        let positions = |category: &str, query: &str| {
-            super::application_tiles(&cards, category, query)
-                .map(|(x, y, _)| (x, y))
-                .collect::<Vec<_>>()
-        };
-        assert_eq!(positions("Games", ""), [(0, 0), (1, 0)]);
-        assert_eq!(positions("All", "pinball"), [(0, 0)]);
-        assert_eq!(positions("All", "")[4], (0, 1));
-    }
-
-    #[test]
     fn favorites_follow_display_order_after_starring_and_unstarring() {
         let catalog = application_catalog_from_dirs(vec![]);
         let titles = |ids: &[String]| {
-            super::favorites_in_catalog_order(&catalog, ids)
+            catalog
+                .iter()
+                .filter(|app| super::launcher_matches(app, ids, "Favorites", ""))
                 .map(|app| app.title.clone())
                 .collect::<Vec<_>>()
         };
