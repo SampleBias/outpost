@@ -1,3 +1,20 @@
+# Game title-bar pointer fix ready
+
+Owner reported Maelstrom's close button did nothing before the theme fix.
+Compositor pointer routing targeted the root surface instead of libdecor's
+subsurfaces. Existing scene selection now resolves pointer input via Smithay's
+surface-tree lookup; keyboard focus/Workspace identity still use the root.
+No force-kill, application patch or new production dependency.
+
+Real Wayland subsurface regression and targeted pointer/popup/geometry/focus
+checks pass on Rocky; strict all-target compositor Clippy passes. Full-suite
+attempts were stopped in unrelated slow cosmic simulations, not claimed passed.
+See [evidence](gates-todo/6.98-flatpak-application-management/evidence/close-button.md).
+This new pointer fix is not deployed. VM 2222 retains the successfully deployed
+theme/grid RPM 95e66b09bb75. Next: deploy this pointer fix when requested and
+verify Maelstrom's close button in the live UI. Gate 6.98 remains partial.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload after context shifts.
+
 # Theme and Applications grid fixes deployed
 
 Owner requested deployment of both fixes. Review VM 2222 now runs

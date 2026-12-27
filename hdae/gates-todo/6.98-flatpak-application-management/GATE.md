@@ -348,3 +348,12 @@ Packaging initially exhausted disk; obsolete guest build RPMs were cleared and
 the same source/spec rebuilt, package checks passed, then the standard installer
 and OLM restart completed. Artifacts retained locally. Owner review at login is
 next; this deployment does not close B/C/D or establish visual acceptance.
+
+## Game close-button follow-up
+
+Owner reported the Maelstrom title-bar close button did not work. Pointer routing
+used the scene-selected root surface even for client decorations on subsurfaces.
+The existing pointer path now uses Smithay's surface-tree input lookup while
+retaining root keyboard focus and Workspace attribution. [Regression evidence](evidence/close-button.md)
+passes real committed nested-surface hit tests and focused compositor checks;
+strict Clippy passes. Not yet deployed or visually confirmed in Maelstrom.

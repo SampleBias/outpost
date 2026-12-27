@@ -5,6 +5,7 @@ mod desktop_gpu;
 mod gestures;
 mod hardware_cursor;
 mod hardware_keys;
+mod surface_input;
 mod touch;
 use desktop_gpu::{DesktopBackend, DesktopGpu};
 use outpost_platform::shortcuts::{
@@ -9684,7 +9685,9 @@ impl State {
                 .as_ref()
                 .map(|(_, workspace_point, _, _, _)| *workspace_point)
                 .unwrap_or(self.pointer_location);
-            let under = target.map(|(surface, _, surface_origin, _, _)| (surface, surface_origin));
+            let under = target.and_then(|(surface, point, surface_origin, _, _)| {
+                surface_input::target(&surface, point, surface_origin)
+            });
             pointer.motion(
                 self,
                 under,
