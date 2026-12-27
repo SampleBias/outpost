@@ -8,7 +8,9 @@ also merged; historical checkpoints below retain their original observations.
 
 Planning only: inspected package portal dependencies, supervisor environment and
 deferred portal/broker scope. Runtime implementation, installation and tests have
-not begun. Catalog defaults, install scope and update policy remain open at A.
+not begun. Owner approved Flathub enabled on unmanaged systems, per-user
+installation by default, and administrator-managed system-wide installs.
+Update policy and other explicitly listed A decisions remain open.
 Next: owner reviews gate and resolves A decisions before architecture/proof
 execution. Stop after proof B and final acceptance D for human review. No push,
 deployment, merge or release performed in this preparation pass.

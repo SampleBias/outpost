@@ -152,11 +152,14 @@ runtime result is claimed. Planning validation is recorded in STATUS.md.
 Confirmed: turnkey support; Rust/GTK 4 interface in Applications; Flatpak backend;
 shared native design system; dedicated branch/PR; human proof and final review.
 
-Open for checkpoint A (proposals, not implemented defaults):
-- Catalog: recommend Flathub available by default on unmanaged systems, with
-  organization-owned repository replacement/restriction on managed systems.
-- Scope: recommend per-user self-service and administrator-managed system-wide
-  installs, with separately isolated writable data per isolated Workspace.
+Owner-approved defaults (recorded, not yet implemented):
+- Flathub enabled by default on unmanaged systems.
+- Per-user installation by default, with administrator-managed system-wide installs.
+- Existing enterprise-policy scope permits organization-owned repository
+  replacement/restriction. Isolated Workspace writable data remains separate
+  from shared package availability under AC3.
+
+Open for checkpoint A:
 - Updates: decide notification/automatic behavior, scheduling, user postponement,
   administrator restrictions and handling of changed permissions/running apps.
 - Decide removal/data retention UX, authenticated enterprise remote support,
@@ -184,5 +187,6 @@ Current outcome: prepared for alignment, not implemented or passed.
 
 Active skill: .agents/skills/hdae-development/SKILL.md. Reload it, its required
 reference and authoritative project checkpoint after every context shift.
-Exact next action: review this gate and resolve A's catalog, scope and update
-choices with the owner, then authorize the architecture/proof phase explicitly.
+Exact next action: resolve A's remaining update and data-retention choices and
+architecture/proof authorization. Catalog and installation defaults are approved;
+do not ask for those decisions again.
