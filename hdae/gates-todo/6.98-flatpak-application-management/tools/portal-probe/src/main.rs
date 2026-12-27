@@ -74,6 +74,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         "trusted-startup",
         "direct-home",
         "real-home",
+        "real-documents",
     ]
     .contains(&mode)
     {
@@ -248,7 +249,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Err(io::Error::last_os_error().into());
     }
     println!("workspace={workspace} profile={profile} document mount ready; /dev/fuse removed");
-    if mode != "documents" {
+    if mode != "documents" && mode != "real-documents" {
         let mut check = Command::new("/usr/bin/python3");
         check.args(["-c", "import os; from pathlib import Path; s=Path('/proc/self/status').read_text(); assert os.geteuid()==1000; assert 'CapEff:\t0000000000000000' in s; print(s); print(os.listdir('/run/user/1000/doc')); assert not Path('/dev/fuse').exists(); print('PASS prepared mount usable after application privilege finalization')"]);
         unsafe {
@@ -271,7 +272,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             "/opt/outpost-flatpak-proof/installation",
         )
         .args([
-            "/opt/outpost-flatpak-proof/check-documents.py",
+            if mode == "real-documents" {
+                "/opt/outpost-flatpak-proof/check-real-home.py"
+            } else {
+                "/opt/outpost-flatpak-proof/check-documents.py"
+            },
             &workspace.to_string(),
         ]);
     unsafe {

@@ -252,3 +252,12 @@ frontend/backend running. This is a compatibility limitation, not AC4 passage.
 Next: validate real-app Open/Save with the previously proven trusted document
 portal setup while retaining root-blocked application execution. No production
 policy change, deployment or checkpoint closure follows from this experiment.
+
+## Trusted startup real-app confirmation
+Owner authorized the positive-control test following the no-Documents failures.
+[Evidence](evidence/trusted-gui.md): actual GNOME Text Editor Open and Save As pass
+in Sandboxed and Ephemeral profiles with the document mount prepared before app
+privilege finalization. Actual editor UID1000, NoNewPrivs=1 and CapEff=0 verified;
+/dev/fuse is removed before apps run. B remains partial; this is test-only work.
+Next: integrate approved capability-gated trusted startup and service lifecycle,
+then complete remaining B criteria and owner demonstration. No gate closure.

@@ -134,3 +134,23 @@ chooser results and service errors. Confirmed compatibility failures are printed
 as `CONFIRMED LIMITATION`, not represented as successful Open/Save workflows.
 This is diagnostic evidence, not full GUI acceptance. See
 [real application results](../evidence/real-home.md).
+
+## Trusted document startup with real Open/Save
+
+Use the real-app environment above with GNOME Text Editor installed. Rebuild the
+portal probe and stage the current `check-real-home.py`. Run:
+
+```sh
+sudo python3 hdae/gates-todo/6.98-flatpak-application-management/tools/check-real-workspaces.py --trusted-documents
+```
+
+This selects mode 44 and `real-documents`: the Rust test runner starts its private
+bus, permission store and document mount before finalizing application privileges,
+then removes `/dev/fuse`. The GUI checker reuses that bus and starts Weston,
+accessibility, the GTK chooser and portal frontend after privilege finalization.
+It verifies the actual editor process UID, NoNewPrivs and effective capabilities,
+then uses its real Open and Save As controls and checks the resulting text.
+Expected: both profiles pass Open, Save As and application restrictions.
+This is privileged startup preparation, not a fully unprivileged mount mechanism.
+Production lifecycle/policy integration remains separate. See
+[trusted GUI evidence](../evidence/trusted-gui.md).

@@ -1,3 +1,20 @@
+# Trusted portal startup: real Open/Save passed
+
+Owner authorized trying trusted document-portal preparation after the no-Documents
+compatibility failure. GNOME Text Editor Open and Save As now pass in both
+Sandboxed and Ephemeral profiles. Exact resulting contents and the actual editor's
+UID1000, NoNewPrivs=1 and zero effective capabilities are checked. The FUSE device
+is removed before application launch; the prepared document mount serves the app.
+See [evidence](gates-todo/6.98-flatpak-application-management/evidence/trusted-gui.md).
+
+This is test-only work, not fully rootless startup or production integration.
+B remains partial. Next: approved capability-gated trusted startup/service lifecycle
+integration, then remaining B checks and owner review before full C work. The
+Firefox internal namespace warning from prior testing remains unqualified.
+No production deploy, push or merge; review VM 2222 untouched. Same branch.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload it, its reference
+and authoritative project checkpoint after context shifts.
+
 # Flatpak real-app portal compatibility checked
 
 Owner authorized continuing the direct-home experiment. The six-case real-app
