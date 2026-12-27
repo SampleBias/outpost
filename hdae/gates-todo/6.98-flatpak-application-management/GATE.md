@@ -389,3 +389,15 @@ captures and records the implementation findings (content-sized grid and a
 100-record Discover cap). Prototype build and capture review pass; production
 work and deployment await this explicit visual checkpoint. Prior v2 evidence
 retained. No gate closure or publication.
+
+## Approved storefront implementation
+Owner accepted the refined direction and directed implementation. Favorites is
+first and selected on every opening; installed search spans all installed apps;
+Discover searches the enabled catalog; Updates searches update candidates.
+Uninstall identifies account/system scope and disables OS-managed app removal
+with an explanation. Discover gains real categories, collections, complete-catalog
+browsing, screenshot galleries and real install/progress/Open actions; rankings
+appear only with genuine metrics. Preserve native GTK/shared tokens and Workspace
+launch boundaries. Implement, verify and deploy to existing review VM as already
+requested, then stop for owner UI review. Planned signed commits: metadata and
+catalog contracts; native storefront/launcher; verification and deployment.

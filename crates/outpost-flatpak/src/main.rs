@@ -135,6 +135,10 @@ fn run(cancel: &gio::Cancellable, rx: mpsc::Receiver<bool>) -> Result<()> {
                         .to_string(),
                     summary: app.appdata_summary().unwrap_or_default().to_string(),
                     installed: true,
+                    categories: String::new(),
+                    icon: String::new(),
+                    description: String::new(),
+                    screenshots: String::new(),
                 });
             }
         }
@@ -194,7 +198,7 @@ fn run(cancel: &gio::Cancellable, rx: mpsc::Receiver<bool>) -> Result<()> {
                 .iter()
                 .filter_map(|r| r.format_ref().map(|s| s.to_string()))
                 .collect::<std::collections::BTreeSet<_>>();
-            let mut count = 0;
+
             for remote in install.list_remotes(Some(cancel))? {
                 if remote.is_disabled() || remote.is_noenumerate() {
                     continue;
@@ -211,24 +215,25 @@ fn run(cancel: &gio::Cancellable, rx: mpsc::Receiver<bool>) -> Result<()> {
                 }
                 for entry in metadata::read(&path, cancel)? {
                     if !valid_ref(&entry.reference)
-                        || !format!("{} {} {}", entry.name, entry.summary, entry.reference)
-                            .to_lowercase()
-                            .contains(&query)
+                        || !outpost_platform::flatpak::matches_query(
+                            &format!("{} {} {}", entry.name, entry.summary, entry.reference),
+                            &query,
+                        )
                     {
                         continue;
                     }
                     emit(Event::App {
                         scope: scope.clone(),
                         installed: installed.contains(&entry.reference),
+                        description: entry.description,
+                        screenshots: entry.screenshots.join("\n"),
+                        categories: entry.categories.join(";"),
+                        icon: metadata::icon_path(&directory, &entry.icon),
                         reference: entry.reference,
                         origin: origin.clone(),
                         name: entry.name,
                         summary: entry.summary,
                     });
-                    count += 1;
-                    if count >= 100 {
-                        return Ok(());
-                    }
                 }
             }
         }

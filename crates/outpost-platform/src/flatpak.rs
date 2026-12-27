@@ -17,6 +17,14 @@ pub fn valid_ref(value: &str) -> bool {
         && parts[1..].iter().all(|s| valid_name(s))
         && parts[1].split('.').count() >= 3
 }
+/// Match words across names, IDs and summaries rather than requiring an exact phrase.
+pub fn matches_query(text: &str, query: &str) -> bool {
+    let text = text.to_lowercase();
+    query
+        .split_whitespace()
+        .all(|word| text.contains(&word.to_lowercase()))
+}
+
 pub fn valid_scope(value: &str) -> bool {
     matches!(value, "user" | "system")
 }
@@ -30,6 +38,10 @@ pub enum Event {
         name: String,
         summary: String,
         installed: bool,
+        categories: String,
+        icon: String,
+        description: String,
+        screenshots: String,
     },
     Source {
         scope: String,
@@ -54,6 +66,10 @@ impl Event {
                 name,
                 summary,
                 installed,
+                categories,
+                icon,
+                description,
+                screenshots,
             } => vec![
                 "app".into(),
                 scope.clone(),
@@ -62,6 +78,10 @@ impl Event {
                 name.clone(),
                 summary.clone(),
                 installed.to_string(),
+                categories.clone(),
+                icon.clone(),
+                description.clone(),
+                screenshots.clone(),
             ],
             Self::Source { scope, name, url } => {
                 vec!["source".into(), scope.clone(), name.clone(), url.clone()]
@@ -92,10 +112,21 @@ impl Event {
         }
         let f: Vec<String> = fields.map(unhex).collect::<Option<_>>()?;
         match f.iter().map(String::as_str).collect::<Vec<_>>().as_slice() {
-            ["app", scope, reference, origin, name, summary, installed]
-                if valid_scope(scope)
-                    && valid_ref(reference)
-                    && matches!(*installed, "true" | "false") =>
+            [
+                "app",
+                scope,
+                reference,
+                origin,
+                name,
+                summary,
+                installed,
+                categories,
+                icon,
+                description,
+                screenshots,
+            ] if valid_scope(scope)
+                && valid_ref(reference)
+                && matches!(*installed, "true" | "false") =>
             {
                 Some(Self::App {
                     scope: scope.to_string(),
@@ -104,6 +135,10 @@ impl Event {
                     name: name.to_string(),
                     summary: summary.to_string(),
                     installed: *installed == "true",
+                    categories: categories.to_string(),
+                    icon: icon.to_string(),
+                    description: description.to_string(),
+                    screenshots: screenshots.to_string(),
                 })
             }
             ["source", scope, name, url] if valid_scope(scope) && valid_name(name) => {
@@ -169,6 +204,33 @@ pub fn read_line(reader: &mut impl BufRead) -> io::Result<Option<String>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn search_matches_words_across_name_and_identity() {
+        assert!(matches_query(
+            "Text Editor org.gnome.TextEditor",
+            "GNOME Text Editor"
+        ));
+        assert!(!matches_query(
+            "Text Editor org.gnome.TextEditor",
+            "video editor"
+        ));
+    }
+    #[test]
+    fn catalog_details_roundtrip() {
+        let e = Event::App {
+            scope: "user".into(),
+            reference: "app/org.example.Editor/aarch64/stable".into(),
+            origin: "flathub".into(),
+            name: "Editor".into(),
+            summary: "Notes".into(),
+            installed: false,
+            categories: "Utility\nTextEditor".into(),
+            icon: "/tmp/editor.png".into(),
+            description: "Write ☃\nnotes".into(),
+            screenshots: "https://example.test/a.png".into(),
+        };
+        assert_eq!(Event::decode(&e.encode()), Some(e));
+    }
     #[test]
     fn hostile_identity_rejected() {
         for s in [
