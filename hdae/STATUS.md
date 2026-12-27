@@ -1,3 +1,18 @@
+# Review VM deployment complete
+
+Owner explicitly requested deployment. `make qemu-redeploy` built and installed
+outpost-0.1.0-0.1.gite0f6fda21876.el10.aarch64 on the existing review VM (SSH 2222),
+then restarted OLM successfully. RPM integrity verification passed; active OLM
+greeter matches the installed executable. Flatpak, fuse3, dbus-daemon and at-spi2-core
+are installed; fusermount3 retains its distribution setuid mode. VM left running
+at login for owner testing. No configuration reset, push or merge performed.
+
+This deploys the portal/FUSE and read-only package mapping implementation. Full
+native application-management UI and remaining gate criteria are still incomplete.
+Next: owner test new isolated Workspaces, then resume the remaining Flatpak work.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload skill, required
+reference and authoritative checkpoint after context shifts. Same branch.
+
 # Production portal lifecycle integrated; Flatpak gate remains partial
 
 Owner authorized “then make it so” on hdae/flatpak-application-management.

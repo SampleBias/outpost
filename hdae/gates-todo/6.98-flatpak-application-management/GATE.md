@@ -287,3 +287,10 @@ Actual normal-home GNOME Text Editor Open/Save and EROFS/private-marker checks
 pass in both profiles. Normal shutdown removes all services, as does crash
 cleanup. Compositor and GTK shell checks pass. Native catalog/transaction work
 and the rest of B/D are still pending. First production commit: e3ba1fd.
+
+## Owner-requested review deployment
+`make qemu-redeploy` installed RPM `0.1.0-0.1.gite0f6fda21876.el10.aarch64`
+on the existing review VM (SSH 2222). RPM integrity and required dependencies
+verify; OLM restarted, and its active greeter matches the installed build. Left
+at login for owner testing. This is deployment, not full B/C/D acceptance.
+No configuration reset or publication. Native manager remains incomplete.
