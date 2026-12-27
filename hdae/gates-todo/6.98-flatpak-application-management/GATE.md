@@ -439,3 +439,11 @@ A–Z/Z–A order, all-catalog versus category search, explicit consent, install
 grid geometry and disabled system removal. Portable tests/lint and RPM checks
 supplement native Linux checks. Build/deploy to the existing review VM, retain
 configuration, then stop for owner visual review. No gate closure or publication.
+
+
+## Quieter storefront review deployment
+Implementation aa1730c is deployed as RPM `0.1.0-0.1.gitaa1730ca95e0.el10.aarch64`
+on review VM 2222. [Refinement evidence](evidence/storefront-refinement.md) records
+passing native/portable checks, real confirmation rejection with unchanged app
+inventory, RPM integrity and running greeter identity. Configuration retained;
+VM left at login for owner UI/UX review. Gate remains partial/open; no publication.

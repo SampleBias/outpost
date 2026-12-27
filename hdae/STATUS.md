@@ -1,15 +1,22 @@
-# Applications refinement in verification
+# Applications refinement deployed for owner review
 
-Owner approved quieter category browsing, separate navigation/filter hierarchy,
-hover/focus star and remove actions, and a simpler install confirmation. Changes
-are implemented on hdae/flatpak-application-management. Portable shell tests (62),
-strict Clippy and rpm-check pass; native GTK journeys pass. Final shared-header
-captures and Linux Flatpak worker lint are running before signed commit and
-standard RPM deployment to VM 2222. Existing configuration will be retained.
+Owner-approved quieter category browsing, separate navigation/filter hierarchy,
+hover/focus star and remove actions, and concise install confirmation are deployed
+on review VM 2222 as `outpost-0.1.0-0.1.gitaa1730ca95e0.el10.aarch64`.
+Package integrity passes, OLM is active, and the running greeter matches the
+installed executable. Existing apps and preferences were retained; VM is at login.
 
-Gate 6.98 remains partial/open; stop after deployment for owner UI review.
-Active skill: .agents/skills/hdae-development/SKILL.md; reload the full skill,
-required reference and authoritative checkpoint after any context shift.
+[Evidence](gates-todo/6.98-flatpak-application-management/evidence/storefront-refinement.md):
+62 portable shell tests, strict shell/worker Clippy, RPM checks, both isolated
+native GTK journeys, and real installed-worker install/remove confirmation
+rejections pass. The rejections leave installed inventory unchanged. Discover
+uses real category counts and A–Z/Z–A ordering; source ranking metrics are absent.
+Matching RPMs/captures/logs retained in `.cache/outpost-rpm/storefront-refinement/`.
+
+Implementation commit aa1730c on hdae/flatpak-application-management. Next: owner
+UI/UX review after login. Gate 6.98 remains partial/open for remaining B/D criteria;
+no push, merge or closure. Active skill: .agents/skills/hdae-development/SKILL.md;
+reload full skill, reference and authoritative checkpoint after context shifts.
 
 # Applications storefront deployed for owner review
 
