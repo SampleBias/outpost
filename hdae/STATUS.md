@@ -1,3 +1,21 @@
+# Flatpak real-app portal compatibility checked
+
+Owner authorized continuing the direct-home experiment. The six-case real-app
+matrix covers both Sandboxed and Ephemeral profiles with root blocked.
+GNOME Text Editor loads a supplied file; Firefox renders local HTML and writes a
+verified PNG. Editor Open/Save As fail without Documents: even a running GTK
+chooser/frontend attempts document registration and cannot return the selection.
+See [results and limits](gates-todo/6.98-flatpak-application-management/evidence/real-home.md).
+
+B remains partial. This is test-only work; production policy and review VM 2222
+are unchanged. Next: real-app Open/Save verification with the previously proven
+trusted document-portal setup, keeping application root escalation blocked.
+Do not present direct home access as universal GUI compatibility. Firefox reports
+an internal user-namespace EPERM warning; its full sandbox/GUI is not qualified.
+Same branch; no push, deployment or merge. Active skill:
+.agents/skills/hdae-development/SKILL.md; reload skill, reference and authoritative
+project checkpoint after context shifts.
+
 # Flatpak direct-home experiment passed
 
 Owner authorized testing explicit home access without the document portal.

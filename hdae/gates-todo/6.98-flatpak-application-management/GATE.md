@@ -243,3 +243,12 @@ Owner authorized testing direct home access without the document portal.
 isolated profiles, including no-grant denial, host-home exclusion and recreation.
 Production behavior is unchanged. This is not blanket GUI compatibility or B
 acceptance; next evidence is representative applications and file-dialog behavior.
+
+## Real-app no-document-portal follow-up
+Owner authorized continuing the direct-home experiment. [Real-app evidence](evidence/real-home.md)
+confirms direct editor loading and Firefox headless file rendering, but the
+editor Open/Save As workflows fail without Documents, including with the chooser
+frontend/backend running. This is a compatibility limitation, not AC4 passage.
+Next: validate real-app Open/Save with the previously proven trusted document
+portal setup while retaining root-blocked application execution. No production
+policy change, deployment or checkpoint closure follows from this experiment.

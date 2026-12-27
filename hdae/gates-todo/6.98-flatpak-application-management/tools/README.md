@@ -108,3 +108,29 @@ Expected: eight home-I/O PASS lines, eight Workspace PASS lines and four
 profile/restart PASS lines. No bus, document portal or FUSE device is started.
 The runner's `direct-home` mode finalizes root-blocked application privileges
 before invoking Flatpak. See [results and limits](../evidence/direct-home.md).
+
+## Real application compatibility without Documents
+
+Disposable Rocky AArch64 VM only. Use the same fixed UID, installation path and
+root-owned runner as above. Install `weston`, `python3-gobject`, `python3-pyatspi`
+and `dbus-daemon` from the distribution. Install `org.gnome.TextEditor` and
+`org.mozilla.firefox` from Flathub into the test installation; record exact refs
+and commits with `flatpak info --user`. Stage `check-real-home.py` root-owned at
+`/opt/outpost-flatpak-proof/check-real-home.py`, then run:
+
+```sh
+sudo python3 hdae/gates-todo/6.98-flatpak-application-management/tools/check-real-workspaces.py
+```
+
+The six cases use both isolated profiles with root blocked. Mode 41 omits all
+portals; mode 42 starts the GTK chooser/backend and portal frontend but no
+Documents service; mode 43 renders a local HTML file with headless Firefox and
+checks the written PNG background. The private session bus has no activation
+service directories; accessibility uses its own test bus. Weston is only the
+headless display for this test, not a production compositor replacement.
+
+The editor test invokes real accessible controls and checks document content,
+chooser results and service errors. Confirmed compatibility failures are printed
+as `CONFIRMED LIMITATION`, not represented as successful Open/Save workflows.
+This is diagnostic evidence, not full GUI acceptance. See
+[real application results](../evidence/real-home.md).

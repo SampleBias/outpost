@@ -73,6 +73,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         "disabled",
         "trusted-startup",
         "direct-home",
+        "real-home",
     ]
     .contains(&mode)
     {
@@ -97,7 +98,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     eprintln!("probe: PID namespace ready");
-    if mode == "direct-home" {
+    if mode == "direct-home" || mode == "real-home" {
         let mut test = Command::new("/usr/bin/python3");
         test.env_clear()
             .env("PATH", "/usr/bin:/bin")
@@ -112,7 +113,11 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 "/opt/outpost-flatpak-proof/installation",
             )
             .args([
-                "/opt/outpost-flatpak-proof/check-direct-home.py",
+                if mode == "real-home" {
+                    "/opt/outpost-flatpak-proof/check-real-home.py"
+                } else {
+                    "/opt/outpost-flatpak-proof/check-direct-home.py"
+                },
                 &workspace.to_string(),
             ]);
         unsafe {
