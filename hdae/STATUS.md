@@ -15,7 +15,8 @@ including EROFS writes, private home marker checks and normal shutdown cleanup.
 Compositor and GTK shell checks pass. Full B/C/D remain partial. Next: typed
 inventory/launch and native transactions;
 other portal workflows and clean-RPM acceptance still required. No visual acceptance,
-push, merge or review VM deployment. Disposable VM 2224 is used only for tests and will be shut down after evidence collection.
+push, merge or review VM deployment. Disposable VM 2224 is shut down and its overlay removed. Review VM 2222 remains untouched.
+Signed production commits: e3ba1fd and 617ac25.
 Active skill: .agents/skills/hdae-development/SKILL.md; reload complete skill,
 required reference and authoritative project files after context shifts.
 
