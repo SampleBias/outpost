@@ -21,7 +21,7 @@ for attempt in 1 2 3 4 5; do
 done
 export WAYLAND_DISPLAY=applications-design GDK_BACKEND=wayland GSK_RENDERER=cairo
 OUTPOST_MOCKUP_CAPTURE="$output" timeout 30 "$exe"
-for page in installed discover details updates sources; do
+for page in ${OUTPOST_MOCKUP_PAGES:-installed discover details updates sources}; do
     test -s "$output/$page.png"
 done
-printf '%s\n' 'Five native GTK design captures generated; no package operations run'
+printf '%s\n' 'Native GTK design captures generated; no package operations run'

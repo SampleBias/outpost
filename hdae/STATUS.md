@@ -1,3 +1,15 @@
+# Applications experience mockups ready for review
+
+Owner confirmed the deployed game close-button fix, then requested investigation
+and UI/UX mockups for application installation, removal and updates. The
+[proposal and five native GTK captures](gates-todo/6.98-flatpak-application-management/mockups/experience-v2/README.md)
+use shared Outpost tokens and a review-only prototype. Current findings come from
+source and owner screenshots. Locked native build and capture inspection pass.
+No production code or VM configuration changed; package controls are fixtures.
+Next: owner feedback on the proposed unified Your apps / Discover / Updates flow.
+Gate 6.98 remains partial; no implementation approval, push, merge or closure.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload after context shifts.
+
 # Close-button fix deployed for owner verification
 
 Owner requested deployment. Review VM 2222 now has RPM

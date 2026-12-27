@@ -366,3 +366,14 @@ OLM is active at login and Maelstrom remains installed. Initial compiler OOM
 was resolved with temporary build swap and two jobs; swap removed after install.
 Artifacts retained locally. Owner's actual game close-button verification is
 pending; no visual acceptance or gate closure is inferred from deployment.
+
+## Applications experience design review
+
+Owner confirmed the deployed Maelstrom close button works, then requested current
+UI investigation and software-management mockups. [Experience proposal](mockups/experience-v2/README.md)
+records source/screenshot findings, five native GTK captures and proposed Your
+apps / Discover / Updates navigation. These are illustrative review artifacts,
+not approved production changes. Native prototype build and capture inspection
+pass; review VM remains unchanged. Next: owner design feedback. B/C/D remain
+partial and the gate stays open. Planned signed commit: this coherent proposal
+and its native prototype/captures only.
