@@ -108,3 +108,27 @@ or click to focus and keep the window raised. Each window retains its own icon.
 
 New profiles inherit the first-boot login design, or the background selected on
 the login form at first sign-in. Existing saved background choices are retained.
+
+## Installing Flatpak applications
+
+Open **Applications → Install and manage applications** (the Software tile opens
+the same controls). In **Discover**, search for an application, choose **Install**,
+review the source, download and requested access, then choose **Confirm**.
+**Installed → Open** launches it in the current Workspace. Installations are
+shared across your account; isolated Workspaces retain their private app data.
+
+**Updates** checks for available updates and offers individual updates or
+**Update all**. **Remove** asks for confirmation and keeps application data.
+**Cancel operation** interrupts pending work; completed operations may remain.
+Use **Refresh** after an error to reconcile the installed state. Discover's
+Refresh also downloads fresh catalog metadata. Search narrows the first 100
+matching catalog results.
+
+New unmanaged accounts receive Flathub on first use when no repository is
+configured. **Sources → Add source…** accepts a `.flatpakrepo` file and asks for
+confirmation. **Your account** is the default installation scope; system-wide
+changes use the operating system's authorization. Existing sources are preserved.
+
+This is the first functional management checkpoint. Automatic update scheduling,
+explicit Workspace-data deletion, authenticated enterprise-source qualification,
+and the full portal compatibility matrix remain under development.

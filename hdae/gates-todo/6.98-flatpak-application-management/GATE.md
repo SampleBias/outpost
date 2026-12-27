@@ -294,3 +294,18 @@ on the existing review VM (SSH 2222). RPM integrity and required dependencies
 verify; OLM restarted, and its active greeter matches the installed build. Left
 at login for owner testing. This is deployment, not full B/C/D acceptance.
 No configuration reset or publication. Native manager remains incomplete.
+
+## Proceed to functional native UI
+Owner explicitly assigned backend testing to the agent and directed advancement
+to the next stage. C implementation is authorized on this branch; the owner will
+review UI/UX of real search/install/launch/update/remove controls. Do not require
+manual command-line verification from the owner. Existing B/D criteria remain
+open until evidenced; this direction does not close or pass the whole gate.
+
+## Functional native interface checkpoint
+[Native management evidence](evidence/native-management.md) records the first real
+GTK catalog/transaction controls, typed scoped launch, signed fixture lifecycle,
+actual editor installation and automated button journeys. C has substantive
+implementation; B/C/D are still partial for the listed remaining criteria.
+Next: standard review RPM and owner UI/UX review. Do not ask the owner to repeat
+terminal/backend verification. No gate closure or publication.

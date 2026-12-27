@@ -27,6 +27,7 @@ use gtk::{
 use outpost_tokens::{Appearance, RAIL_WIDTH};
 use system_status::{BatteryState, parse_audio_state, parse_network_state, read_battery_state};
 
+mod applications;
 mod background_preview;
 mod file_client;
 mod idle_settings;
@@ -1120,6 +1121,7 @@ fn applications_panel(
     settings_button: &ui::PanelButton,
     date_button: &ui::PanelButton,
 ) -> (GtkBox, Rc<dyn Fn()>) {
+    let manage = Button::with_label("Install and manage applications");
     let panel = ui::large_panel("Applications", "");
     panel.add_css_class("outpost-wide-panel");
     panel.add_css_class("outpost-applications-panel");
@@ -1168,6 +1170,7 @@ fn applications_panel(
         let files_button = files_button.clone();
         let settings_button = settings_button.clone();
         let date_button = date_button.clone();
+        let manage = manage.clone();
         Rc::new(move || {
             remove_box_children(&favorites);
             for spec in
@@ -1176,15 +1179,20 @@ fn applications_panel(
                 let button = ui::card(&spec.icon, &spec.title, "");
                 button.add_css_class("outpost-favorite-card");
                 button.add_css_class("outpost-application-card");
-                connect_catalog_application_action(
-                    &button,
-                    &status,
-                    workspace,
-                    spec,
-                    &files_button,
-                    &settings_button,
-                    &date_button,
-                );
+                if spec.id == "software" {
+                    let manage = manage.clone();
+                    button.connect_clicked(move |_| manage.emit_clicked());
+                } else {
+                    connect_catalog_application_action(
+                        &button,
+                        &status,
+                        workspace,
+                        spec,
+                        &files_button,
+                        &settings_button,
+                        &date_button,
+                    );
+                }
                 add_catalog_application_file_drop(&button, &status, workspace, spec);
                 favorites.append(&button);
             }
@@ -1264,6 +1272,7 @@ fn applications_panel(
         let files_button = files_button.clone();
         let settings_button = settings_button.clone();
         let date_button = date_button.clone();
+        let manage = manage.clone();
         Rc::new(move || {
             let refreshed_catalog = workflows::application_catalog();
             favorite_buttons.borrow_mut().clear();
@@ -1271,15 +1280,20 @@ fn applications_panel(
             for spec in refreshed_catalog.iter().cloned() {
                 let card = ui::card(&spec.icon, &spec.title, "");
                 card.add_css_class("outpost-application-card");
-                connect_catalog_application_action(
-                    &card,
-                    &status,
-                    workspace,
-                    &spec,
-                    &files_button,
-                    &settings_button,
-                    &date_button,
-                );
+                if spec.id == "software" {
+                    let manage = manage.clone();
+                    card.connect_clicked(move |_| manage.emit_clicked());
+                } else {
+                    connect_catalog_application_action(
+                        &card,
+                        &status,
+                        workspace,
+                        &spec,
+                        &files_button,
+                        &settings_button,
+                        &date_button,
+                    );
+                }
                 add_catalog_application_file_drop(&card, &status, workspace, &spec);
                 let overlay = gtk::Overlay::new();
                 overlay.set_child(Some(&card));
@@ -1335,6 +1349,44 @@ fn applications_panel(
             apply_filter();
         })
     };
+    panel.append(&manage);
+    let back = Button::with_label("Back to applications");
+    back.set_visible(false);
+    panel.append(&back);
+    let (manager, refresh_manager) = applications::panel(workspace);
+    manager.set_visible(false);
+    panel.append(&manager);
+    manage.connect_clicked({
+        let search = search.clone();
+        let results = results_region.clone();
+        let spacer = results_spacer.clone();
+        let manager = manager.clone();
+        let back = back.clone();
+        move |button| {
+            search.set_visible(false);
+            results.set_visible(false);
+            spacer.set_visible(false);
+            button.set_visible(false);
+            back.set_visible(true);
+            manager.set_visible(true);
+            refresh_manager();
+        }
+    });
+    back.connect_clicked({
+        let search = search.clone();
+        let results = results_region.clone();
+        let spacer = results_spacer.clone();
+        let refresh = refresh.clone();
+        move |button| {
+            manager.set_visible(false);
+            button.set_visible(false);
+            search.set_visible(true);
+            results.set_visible(true);
+            spacer.set_visible(true);
+            manage.set_visible(true);
+            refresh();
+        }
+    });
     (panel, refresh)
 }
 

@@ -180,3 +180,26 @@ executable case fails startup before readiness. The harness temporarily renames
 the document portal executable and restores it in finally; never use on a user's
 running desktop. Weston is solely the fixture display. This is not visual,
 full portal-suite or clean-RPM acceptance.
+
+## Native worker and GTK checkpoint
+
+In the disposable Rocky VM, build the locked `crates/outpost-flatpak`,
+`crates/outpost-shell` and `crates/outpost-workspace` manifests. `check-worker.py
+/path/to/outpost-flatpak /tmp/worker-fixture` exercises a v1 fixture built by
+`build-fixture.sh`, rejection/cancellation, v2 update and removal. It uses a
+private temporary installation and its signed local remote.
+
+`check-native-manager.py` expects this checkout at `/home/outpost`, the editor
+installed in the disposable user's account, worker/shell debug builds, Weston
+and python3-pyatspi. Run with `dbus-run-session -- python3 ...`. It drives the
+actual Applications panel through AT-SPI, including install/remove/confirmation,
+data retention, catalog search and sources. Its fake shell-control socket checks
+only launch intent; it does not prove compositor attribution. The explicit
+accessibility test services avoid VM D-Bus activation restrictions.
+
+`check-typed-launch.py` separately runs as root only in that disposable VM, with
+root-owned debug launcher/supervisor staged at `/opt/outpost-flatpak-proof` as
+above and the normal editor installation. It exercises the typed launch protocol
+in both profiles, checks the running editor's privileges and teardown. Weston
+is only a test display. Never run these destructive install/remove harnesses on
+the owner's review VM or personal desktop.

@@ -1,3 +1,20 @@
+# Functional native Applications checkpoint
+
+Owner assigned backend tests to the agent and authorized the next UI stage.
+Implemented real GTK catalog/search, install/update/remove, source import, scope,
+consent/cancel/progress and typed Workspace launch. Agent-run worker lifecycle,
+native GTK controls and real isolated editor launches pass; see
+[gated evidence](gates-todo/6.98-flatpak-application-management/evidence/native-management.md).
+Gate remains partial: first UI/UX review is next, full B/D compatibility and
+final turnkey criteria remain open. No push, merge or closure.
+
+Same branch: hdae/flatpak-application-management. Exact next action: build/install
+the standard RPM on review VM 2222 for the owner's graphical review, preserve
+configuration, then stop. Disposable verification VM 2224 must be shut down and
+its task overlay removed after retaining evidence.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload complete skill,
+required reference and authoritative files after every context shift.
+
 # Review VM deployment complete
 
 Owner explicitly requested deployment. `make qemu-redeploy` built and installed
