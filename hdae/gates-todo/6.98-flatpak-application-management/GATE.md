@@ -144,6 +144,10 @@ be recorded as limitations rather than inferred passes. No real enterprise
 credentials or user data are required for fixture tests.
 
 ## Evidence
+[Checkpoint A proposal and evidence](evidence/architecture-proposal.md) records
+read-only VM package/backend inventory, launch-path gaps, upstream API findings
+and the conceptual native interface. Architecture work has started; compatible
+binding compilation and final portal/policy design remain outstanding.
 Planning only: existing packaging portal dependencies and supervisor environment
 inspected. No Flatpak compatibility, policy, portal isolation or clean-install
 runtime result is claimed. Planning validation is recorded in STATUS.md.
@@ -159,10 +163,14 @@ Owner-approved defaults (recorded, not yet implemented):
   replacement/restriction. Isolated Workspace writable data remains separate
   from shared package availability under AC3.
 
+- Updates: notify and offer Update all; automatic updates are optional and
+  administrator-configurable. Do not interrupt running apps.
+- Removal: retain data by default; offer explicit deletion limited to the
+  relevant Workspace. Public and organization-managed repositories are in scope.
+
 Open for checkpoint A:
-- Updates: decide notification/automatic behavior, scheduling, user postponement,
-  administrator restrictions and handling of changed permissions/running apps.
-- Decide removal/data retention UX, authenticated enterprise remote support,
+- Decide update scheduling, postponement and changed-permission handling.
+- Decide authenticated enterprise remote support,
   approved real-app matrix and the minimum portal subset. Screen sharing is
   part of turnkey acceptance, not silently dropped if the existing backend is
   insufficient. Broader device/remote-control portals remain separately deferred.
@@ -187,6 +195,7 @@ Current outcome: prepared for alignment, not implemented or passed.
 
 Active skill: .agents/skills/hdae-development/SKILL.md. Reload it, its required
 reference and authoritative project checkpoint after every context shift.
-Exact next action: resolve A's remaining update and data-retention choices and
-architecture/proof authorization. Catalog and installation defaults are approved;
-do not ask for those decisions again.
+Exact next action: complete A's dependency compatibility probe and portal/policy
+architecture proposal, then present the design for review before B implementation.
+Catalog, installation, update and data-retention defaults are approved; do not
+ask for those decisions again.

@@ -1,3 +1,21 @@
+# Flatpak checkpoint A in progress
+
+Owner approved notification/Update all defaults, optional administrator-configurable
+automatic updates, no interruption of running apps, and data retention by default
+with explicit Workspace-scoped deletion. Architecture investigation has begun.
+[Proposal and findings](gates-todo/6.98-flatpak-application-management/evidence/architecture-proposal.md)
+record native UI structure, component responsibilities and actual VM inventory.
+The VM has Flatpak 1.18.0 but no development headers; its GTK backend has no
+ScreenCast interface. Existing custom desktop-entry requirements and launch
+search paths need explicit Flatpak integration. No VM changes were made.
+
+Next: dependency compatibility probe, precise portal/policy boundary and native
+visual design; checkpoint A is not complete. Review architecture before B, and
+stop after integration proof B before full UI. Retain current review VM; use a
+separate disposable environment for clean-install/failure tests. No deployment,
+push, merge or runtime implementation. Skill: .agents/skills/hdae-development/SKILL.md;
+reload it and required reference/project records after context shift.
+
 # Flatpak application-management gate prepared
 
 Active gate: [Turnkey Flatpak application management](gates-todo/6.98-flatpak-application-management/GATE.md).
