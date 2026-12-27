@@ -1,3 +1,20 @@
+# Close-button fix deployed for owner verification
+
+Owner requested deployment. Review VM 2222 now has RPM
+`outpost-0.1.0-0.1.git695909b4d146.el10.aarch64`, including pointer subsurface
+routing plus the earlier theme/grid fixes. Source/payload verification and
+installed RPM integrity pass; OLM is active, and the running greeter/compositor
+match installed binaries. Maelstrom and configuration were preserved. Left at
+login for owner close-button UI verification; no visual acceptance claimed.
+
+The first build was killed by the VM OOM killer. Retried the same source/spec
+with the distribution toolchain, two build jobs and temporary 2 GiB swap. Build
+and standard install-test-rpm.sh completed, OLM restarted, and temporary swap
+was disabled/removed. Source/binary RPMs retained locally; build cache removed.
+Next: owner launch Maelstrom and click its title-bar X. Gate 6.98 stays partial.
+No push, merge or closure. Active skill: .agents/skills/hdae-development/SKILL.md;
+reload after context shifts.
+
 # Game title-bar pointer fix ready
 
 Owner reported Maelstrom's close button did nothing before the theme fix.

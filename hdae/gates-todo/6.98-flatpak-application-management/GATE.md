@@ -357,3 +357,12 @@ The existing pointer path now uses Smithay's surface-tree input lookup while
 retaining root keyboard focus and Workspace attribution. [Regression evidence](evidence/close-button.md)
 passes real committed nested-surface hit tests and focused compositor checks;
 strict Clippy passes. Not yet deployed or visually confirmed in Maelstrom.
+
+## Close-button review deployment
+
+At owner's request, RPM `0.1.0-0.1.git695909b4d146.el10.aarch64` is installed
+and verified on VM 2222. Active compositor/greeter match installed binaries;
+OLM is active at login and Maelstrom remains installed. Initial compiler OOM
+was resolved with temporary build swap and two jobs; swap removed after install.
+Artifacts retained locally. Owner's actual game close-button verification is
+pending; no visual acceptance or gate closure is inferred from deployment.
