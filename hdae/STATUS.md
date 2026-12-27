@@ -1,22 +1,30 @@
-# Approved Applications storefront implementation in verification
+# Applications storefront deployed for owner review
 
-Owner accepted the revised native direction and authorized implementation and
-VM deployment on hdae/flatpak-application-management. Favorites opens first;
-installed search spans all apps, Discover spans the full catalog, and Updates
-searches update candidates. Account/system Flatpak uninstall stays available;
-OS-managed apps explain their disabled uninstall action. Native collections,
-category browsing, detail galleries, and asynchronous transactions replace the
-old controls. No fabricated rankings. Shared GTK tokens and scoped launch remain.
+The approved Applications interface is deployed on review VM 2222 as
+`outpost-0.1.0-0.1.git713fb49ea0d3.el10.aarch64`. Package integrity passes;
+OLM is active and the running greeter hash matches the installed executable.
+The VM is back at login. Existing apps/preferences were retained, and the obsolete
+Applications Design Preview account launcher was removed.
 
-Metadata/protocol tests pass (Linux worker 4, platform 5); Linux worker strict
-Clippy and host shell strict Clippy pass. Host shell tests: 62 passed, 23 display
-checks ignored. Native Linux GTK storefront and uniform launcher checks pass.
-Metadata commit c56fa97; storefront implementation is ready for its signed commit.
-Next: build/install matching RPM, remove the obsolete preview launcher, and
-verify runtime. Preserve existing configuration and separate sleep work.
-Gate 6.98 remains partial/open; owner UI review follows deployment. No push,
-merge or closure. Active skill: .agents/skills/hdae-development/SKILL.md; reload
-after context shifts.
+Your apps opens Favorites every time, with equal full-width tiles and installed
+search across categories. Options distinguish Flatpak uninstall from disabled
+OS-managed removal. Discover has illustrated categories, horizontal collections,
+complete-catalog browsing, publisher screenshot galleries and actual transactions.
+Search spans the full enabled catalog even within a category. No fake rankings.
+Older asynchronous responses cannot replace a newly selected page.
+
+[Evidence](gates-todo/6.98-flatpak-application-management/evidence/storefront.md):
+62 portable shell tests, 5 protocol tests, 4 Linux parser tests, strict shell/worker
+Clippy, RPM checks, and both final isolated native GTK journeys pass. Installed
+worker reports 3,086 apps with GNOME Text Editor present. Matching RPMs and logs
+are retained in `.cache/outpost-rpm/storefront-review/`. Temporary swap, job limit
+and build/test caches were removed; VM has 5.3 GiB available.
+
+Implementation commits: c56fa97, 78816c4, 6bb9c6b, 713fb49. Same branch:
+hdae/flatpak-application-management. Next: owner UI/UX review in Applications.
+Gate 6.98 remains partial/open for its remaining integration/release criteria;
+no push, merge or closure. Active skill: .agents/skills/hdae-development/SKILL.md;
+reload after context shifts.
 
 # Sleep-mode preference implemented on the current branch
 

@@ -409,3 +409,13 @@ strict lint, RPM input checks and isolated native GTK journeys. Favorites reset,
 full-width equal tiles, installed search across categories and complete-catalog
 browsing pass. Actual catalog metrics are not invented. Next: standard review RPM
 build/deployment and owner visual review. B/C/D remain partial; no gate closure.
+
+
+## Storefront review deployment
+Owner-authorized deployment completed as RPM
+`0.1.0-0.1.git713fb49ea0d3.el10.aarch64` on VM 2222. Installed integrity,
+running greeter identity and OLM health pass. Final isolated native GTK checks
+and installed-worker catalog smoke pass; [evidence](evidence/storefront.md)
+records results and temporary-build recovery. Signed implementation commits:
+c56fa97, 78816c4, 6bb9c6b, 713fb49. Next: owner UI review after login. Remaining
+B/D criteria remain partial; no release, publication or gate closure.

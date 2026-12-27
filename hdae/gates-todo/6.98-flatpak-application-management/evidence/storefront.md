@@ -32,3 +32,23 @@ entries, and GNOME Text Editor present. The obsolete account design-preview desk
 entry was removed. Final review caught a stale catalog-response navigation race;
 page transitions now invalidate older reads, including cache hits. The first RPM
 build was stopped before installation to include this correction.
+
+## Review deployment and final checks
+
+`make qemu-redeploy` installed and verified
+`outpost-0.1.0-0.1.git713fb49ea0d3.el10.aarch64` on VM 2222. OLM is active;
+the newest greeter's SHA-256 equals the packaged executable. The installed worker
+repeats the full 3,086-app catalog check. Configuration and installed apps remain;
+the obsolete account preview shortcut is gone. No push or gate closure.
+
+Both native GTK regressions pass again on the final production sources, including
+cross-category catalog search and cached-navigation response invalidation. The
+verification runner initially reused RPM's temporary build directory; normal RPM
+cleanup removed it during compilation. Rerunning with an independent cache passed.
+Final fixture-backed widget captures were inspected with isolated GTK configuration.
+
+Reproduce with [check-storefront-ui.sh](../tools/check-storefront-ui.sh) on Linux.
+RPMs/deployment/native-test logs are retained in the local ignored
+`.cache/outpost-rpm/storefront-review/`. Temporary build swap, job-limit file and
+build/test caches were removed; 5.3 GiB remains available on the VM. The owner can
+log in and review the new Applications panel. Visual acceptance remains open.

@@ -203,3 +203,12 @@ above and the normal editor installation. It exercises the typed launch protocol
 in both profiles, checks the running editor's privileges and teardown. Weston
 is only a test display. Never run these destructive install/remove harnesses on
 the owner's review VM or personal desktop.
+
+## Storefront UI regression
+
+On Linux with GTK development libraries and Weston, run
+`tools/check-storefront-ui.sh` from this gate directory (or its full path from the
+repository root). It creates a private Wayland display and configuration, runs the
+production widget tests, and removes only its temporary runtime. Optional
+`OUTPOST_UI_REVIEW_DIR` exports fixture-backed production-widget captures;
+`CARGO_TARGET_DIR` can reuse an existing build cache. No package transaction runs.
