@@ -1,3 +1,23 @@
+# Flatpak checkpoint A ready for review
+
+Owner authorized completing A. On hdae/flatpak-application-management, the isolated
+libflatpak 0.7.0 probe built and ran on Rocky ARM64, constructing only an empty
+transaction. Its GLib 0.21 dependency motivates a separate unprivileged worker from
+Outpost GTK/GLib 0.22. Native gtk4 0.11.5 mockups built and produced five page captures.
+[Review package](gates-todo/6.98-flatpak-application-management/evidence/architecture-proposal.md)
+includes screenshots, storage/activation/portal design, dependencies, lifecycle,
+performance targets and reproducible probe instructions. No production code,
+installed VM binary/configuration, or Flatpak transaction was changed/run.
+
+A awaits human design/architecture acceptance. AC5's alternate-store/local-bundle
+wording raises an explicit scope decision: managed installation service versus
+OS-enforced execution lockdown. Recommendation and limits are documented; AC5 was
+not silently narrowed. B proof and all runtime acceptance remain unrun. Keep the
+review VM; use a separate disposable VM for B clean-install/failure work.
+Next: owner reviews A and that scope boundary, then authorize B. No push/merge.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload it, required reference,
+project checkpoint and active gate after every context shift.
+
 # Flatpak checkpoint A in progress
 
 Owner approved notification/Update all defaults, optional administrator-configurable

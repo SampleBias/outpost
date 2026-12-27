@@ -76,6 +76,8 @@ this gate covers local enforcement of organization-provided configuration.
 - [x] Record turnkey intent, native Rust/GTK interface and Flatpak backend split.
 - [x] Inspect existing portal packaging, supervisor environment and deferred gates.
 - [x] Prepare dedicated branch, acceptance matrix and human review boundaries.
+- [x] Complete isolated Rust binding probe and five native GTK mockup captures.
+- [x] Prepare Workspace, portal, worker and policy architecture for A review.
 
 ## Remaining work
 - [ ] Resolve checkpoint A decisions and obtain implementation authorization.
@@ -144,13 +146,13 @@ be recorded as limitations rather than inferred passes. No real enterprise
 credentials or user data are required for fixture tests.
 
 ## Evidence
-[Checkpoint A proposal and evidence](evidence/architecture-proposal.md) records
-read-only VM package/backend inventory, launch-path gaps, upstream API findings
-and the conceptual native interface. Architecture work has started; compatible
-binding compilation and final portal/policy design remain outstanding.
-Planning only: existing packaging portal dependencies and supervisor environment
-inspected. No Flatpak compatibility, policy, portal isolation or clean-install
-runtime result is claimed. Planning validation is recorded in STATUS.md.
+[Checkpoint A proposal and evidence](evidence/architecture-proposal.md) now includes
+five native GTK mockups and the proposed worker, launch/storage, portal, update and
+enterprise boundaries. [Reproducible probes](tools/README.md) and lockfiles accompany
+successful Rocky ARM64 builds: libflatpak 0.7.0 temporary installation/empty
+transaction and gtk4 0.11.5 native page captures. No package transaction ran.
+No installed Outpost binary or configuration changed. No B/D integration, isolation,
+policy, capture-stream or clean-install result is claimed.
 
 ## Decisions and limitations
 Confirmed: turnkey support; Rust/GTK 4 interface in Applications; Flatpak backend;
@@ -168,7 +170,7 @@ Owner-approved defaults (recorded, not yet implemented):
 - Removal: retain data by default; offer explicit deletion limited to the
   relevant Workspace. Public and organization-managed repositories are in scope.
 
-Open for checkpoint A:
+Proposals for checkpoint A review (details in the architecture proposal):
 - Decide update scheduling, postponement and changed-permission handling.
 - Decide authenticated enterprise remote support,
   approved real-app matrix and the minimum portal subset. Screen sharing is
@@ -191,11 +193,13 @@ Open for checkpoint A:
 Owner approved gate preparation and dedicated branch/PR intent. No automatic
 closure or batch execution. A resolves product/security choices before code;
 B requires owner review before C; D requires final live review and acceptance.
-Current outcome: prepared for alignment, not implemented or passed.
+Current outcome: checkpoint A review package complete; owner acceptance and AC5
+scope decision pending. Production implementation and B have not begun.
 
 Active skill: .agents/skills/hdae-development/SKILL.md. Reload it, its required
 reference and authoritative project checkpoint after every context shift.
-Exact next action: complete A's dependency compatibility probe and portal/policy
-architecture proposal, then present the design for review before B implementation.
+Exact next action: owner reviews native mockups and architecture, especially the
+explicit managed-service versus device-execution-lockdown distinction. AC5 remains
+unchanged until that scope decision; then begin B only after A acceptance.
 Catalog, installation, update and data-retention defaults are approved; do not
 ask for those decisions again.
