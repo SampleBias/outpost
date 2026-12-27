@@ -47,4 +47,20 @@ automatic-update scheduling, explicit per-Workspace data deletion, and the compl
 portal matrix including ScreenCast remain incomplete. Named system installations
 beyond the default system store and local .flatpakref import are not implemented.
 Search returns at most 100 matches; refine the query for further results.
+Final Linux verification: Workspace library 37 passed / 2 ignored, launcher 1
+passed and portal lifecycle 17 passed; worker metadata 2 passed. Strict shell and
+worker Clippy passed on the final sources. The ignored library tests remain
+explicitly ignored, not counted as passes.
+
+Implementation commits: 3f58b3b (worker and scoped launch), 02d6389 (native UI).
 No release, push or gate closure is implied by these checks.
+
+## Review deployment
+
+`make qemu-redeploy` completed successfully with the standard source/binary RPM
+build, package integrity checks, installation and OLM restart. Review VM 2222 runs
+`outpost-0.1.0-0.1.git02d63895e21e.el10.aarch64`. The packaged outpost-flatpak
+worker is executable and resolves libflatpak; OLM is active. Existing configuration
+was preserved. Completed reproducible build caches were removed, leaving 5.2 GiB
+free for application testing. Disposable verification VM 2224 was shut down and
+its task overlay removed. Owner UI/UX review is next; final gate acceptance is open.

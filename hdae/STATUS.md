@@ -8,10 +8,14 @@ native GTK controls and real isolated editor launches pass; see
 Gate remains partial: first UI/UX review is next, full B/D compatibility and
 final turnkey criteria remain open. No push, merge or closure.
 
-Same branch: hdae/flatpak-application-management. Exact next action: build/install
-the standard RPM on review VM 2222 for the owner's graphical review, preserve
-configuration, then stop. Disposable verification VM 2224 must be shut down and
-its task overlay removed after retaining evidence.
+Same branch: hdae/flatpak-application-management. Standard `make qemu-redeploy`
+installed and verified `outpost-0.1.0-0.1.git02d63895e21e.el10.aarch64` on review
+VM 2222. OLM is active and the VM is at login. The worker is owned by that RPM
+and resolves libflatpak normally. Configuration was preserved. Completed build
+caches were removed, leaving 5.2 GiB free. Disposable verification VM 2224 was
+shut down and its task overlay removed. Signed implementation commits: 3f58b3b,
+02d6389. Exact next action: owner graphical review through Applications ->
+Install and manage applications -> Discover. No terminal tests assigned to owner.
 Active skill: .agents/skills/hdae-development/SKILL.md; reload complete skill,
 required reference and authoritative files after every context shift.
 

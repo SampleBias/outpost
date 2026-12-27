@@ -309,3 +309,9 @@ actual editor installation and automated button journeys. C has substantive
 implementation; B/C/D are still partial for the listed remaining criteria.
 Next: standard review RPM and owner UI/UX review. Do not ask the owner to repeat
 terminal/backend verification. No gate closure or publication.
+
+The functional checkpoint is deployed to review VM 2222 as RPM
+`0.1.0-0.1.git02d63895e21e.el10.aarch64`; package integrity and active OLM verify.
+Signed implementation commits: 3f58b3b and 02d6389. Configuration preserved;
+disposable test VM removed. Owner UI/UX review is the next checkpoint, with the
+remaining acceptance matrix still open.
