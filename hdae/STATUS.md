@@ -1,3 +1,21 @@
+# Flatpak Workspace theme follow-up
+
+Owner requested fixing Maelstrom's light title bar. Live maps identify SDL3,
+libdecor GTK3 and an inherited Outpost-Workspace-1 theme name, but the theme
+files were unavailable inside Flatpak. Generated themes now use prefix/share,
+and typed supervisor launches add only the selected theme directory read-only
+plus GTK_DATA_PREFIX/GTK_THEME. Flatpak retains its own XDG data paths and the
+existing Workspace ancestry/privilege boundary. No global overrides or app edits.
+
+Actual Maelstrom runtime GTK probe loads the generated dark palette; see
+[theme evidence](gates-todo/6.98-flatpak-application-management/evidence/flatpak-theme.md).
+Workspace tests and strict Linux Clippy pass. Tokens: 33 pass; one existing
+geometry test fails identically at HEAD before this change. This fix and the
+previous installed-app tile fix are not deployed; owner desktop was not restarted.
+Next: next authorized RPM deployment, then visible Maelstrom title-bar and tile
+review. Gate 6.98 remains partial; no push, merge or closure.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload after context shifts.
+
 # Installed Flatpak launcher tile fix
 
 Owner found installed Maelstrom in management but absent from Applications grid.

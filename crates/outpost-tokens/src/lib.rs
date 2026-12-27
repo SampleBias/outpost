@@ -651,8 +651,9 @@ pub fn runtime_path(name: &str) -> PathBuf {
     runtime_dir().join(name)
 }
 
+// Standard prefix/share layout also supports GTK_DATA_PREFIX inside Flatpak.
 pub fn gtk_theme_data_dir() -> PathBuf {
-    runtime_path("outpost-theme")
+    runtime_path("outpost-theme").join("share")
 }
 
 pub const fn gtk_theme_name(appearance: Appearance) -> &'static str {

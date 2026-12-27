@@ -327,3 +327,14 @@ remain distinct. Existing map/back refresh handles install/removal; no Exec comm
 is evaluated. Host/Linux catalog tests (12), native shell strict Clippy and an
 actual installed Maelstrom catalog probe pass. Runtime visual/activation review
 and deployment of this follow-up remain pending; current owner session preserved.
+
+## Flatpak theme follow-up
+
+Owner authorized fixing Maelstrom's title bar. Typed Flatpak launch now exposes
+only its selected generated Workspace theme directory read-only and supplies
+GTK's standard theme prefix. Existing XDG app/runtime directories, supervisor
+attribution and privilege restrictions remain unchanged. [Evidence](evidence/flatpak-theme.md)
+confirms the actual installed runtime loads the Workspace palette. Native
+Workspace tests/Clippy pass; one pre-existing token geometry assertion remains.
+Source fix is committed for the next review deployment; visible acceptance is
+pending. This does not claim universal third-party toolkit theming or close AC7.
