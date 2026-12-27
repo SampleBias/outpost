@@ -61,10 +61,12 @@ fn main() {
     );
     let window = gtk::Window::builder()
         .title("Applications — design prototype")
-        .decorated(false)
         .default_width(1060)
         .default_height(740)
         .build();
+    let titlebar = gtk::HeaderBar::new();
+    titlebar.set_show_title_buttons(true);
+    window.set_titlebar(Some(&titlebar));
     let root = column(22);
     root.add_css_class("mock-root");
     let header = VBox::new(Orientation::Horizontal, 20);
