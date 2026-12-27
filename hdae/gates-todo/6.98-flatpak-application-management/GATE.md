@@ -315,3 +315,15 @@ The functional checkpoint is deployed to review VM 2222 as RPM
 Signed implementation commits: 3f58b3b and 02d6389. Configuration preserved;
 disposable test VM removed. Owner UI/UX review is the next checkpoint, with the
 remaining acceptance matrix still open.
+
+## Installed app grid follow-up
+
+Owner reported successful Maelstrom installation missing from the Applications
+grid. Actual Flatpak export exists; the Outpost-only catalog filter excluded it.
+The source now discovers standard user/default-system Flatpak exports, reads and
+validates the current deployment ref, uses exported icons and Games categories,
+and sends the existing typed Workspace launch. Scope-specific favorite identities
+remain distinct. Existing map/back refresh handles install/removal; no Exec command
+is evaluated. Host/Linux catalog tests (12), native shell strict Clippy and an
+actual installed Maelstrom catalog probe pass. Runtime visual/activation review
+and deployment of this follow-up remain pending; current owner session preserved.

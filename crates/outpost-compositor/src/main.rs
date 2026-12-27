@@ -805,10 +805,10 @@ fn normalize_workspace_title(value: &str, index: usize) -> String {
 
 fn is_favorite_application_id(value: &str) -> bool {
     !value.is_empty()
-        && value.len() <= 64
+        && value.len() <= 280
         && value
             .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
+            .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.'))
 }
 
 fn parse_favorite_applications(value: &str) -> Vec<String> {
@@ -17118,6 +17118,15 @@ mod tests {
         assert_eq!(
             parse_favorite_applications("text-editor,browser,text-editor,stacks,/bin/sh"),
             ["text-editor", "browser", "stacks"]
+        );
+        assert_eq!(
+            parse_favorite_applications(
+                "flatpak-user-org.libsdl.Maelstrom,flatpak-system-org.libsdl.Maelstrom,../bad"
+            ),
+            [
+                "flatpak-user-org.libsdl.Maelstrom",
+                "flatpak-system-org.libsdl.Maelstrom"
+            ]
         );
         let preferences = Preferences::parse("favorite-applications=files,calendar\n");
         assert_eq!(preferences.favorite_applications, ["files", "calendar"]);

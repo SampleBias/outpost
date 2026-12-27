@@ -1274,6 +1274,15 @@ fn applications_panel(
         let date_button = date_button.clone();
         let manage = manage.clone();
         Rc::new(move || {
+            if let Some(display) = gdk::Display::default() {
+                let theme = gtk::IconTheme::for_display(&display);
+                for (_, root) in workflows::flatpak_installations() {
+                    let icons = root.join("exports/share/icons");
+                    if !theme.search_path().iter().any(|path| path == &icons) {
+                        theme.add_search_path(icons);
+                    }
+                }
+            }
             let refreshed_catalog = workflows::application_catalog();
             favorite_buttons.borrow_mut().clear();
             filter_cards.borrow_mut().clear();
@@ -1458,7 +1467,9 @@ fn add_catalog_application_file_drop(
         workflows::ApplicationLaunch::BuiltIn(id) => {
             workflows::application(id).is_some_and(workflows::accepts_file_drop)
         }
-        workflows::ApplicationLaunch::Desktop(_) => false,
+        workflows::ApplicationLaunch::Desktop(_) | workflows::ApplicationLaunch::Flatpak { .. } => {
+            false
+        }
     };
     let application_id = spec.id.clone();
     let application_title = spec.title.clone();
@@ -3180,6 +3191,9 @@ fn connect_catalog_launch(
         }
         workflows::ApplicationLaunch::Desktop(desktop_id) => {
             format!("v1 launch-desktop {workspace} {desktop_id}\n")
+        }
+        workflows::ApplicationLaunch::Flatpak { scope, reference } => {
+            format!("v1 launch-flatpak {workspace} {scope} {reference}\n")
         }
     };
     let status = status.clone();

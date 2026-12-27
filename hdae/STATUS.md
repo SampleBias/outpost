@@ -1,3 +1,24 @@
+# Installed Flatpak launcher tile fix
+
+Owner found installed Maelstrom in management but absent from Applications grid.
+Verified actual user installation and exported desktop entry on review VM 2222.
+Root cause: grid discovers only Outpost-tagged entries, omitting Flatpak exports.
+Source fix reads user/default-system exports and validates current deployment refs,
+adds exported icon paths, preserves Games filtering and separate scope identities,
+and uses the existing typed Workspace launch. Refresh on panel open/back includes
+new installations and removes deleted exports. No Exec command interpretation.
+
+Host and Linux catalog tests: 12 passed. Native shell strict Clippy passed.
+Read-only probe using the fixed catalog finds the user's real Maelstrom export
+and correct scoped launch target. Favorite-ID validation also checked.
+This follow-up is not deployed; review VM retains the previous functional manager
+and the owner can continue using its Open button without a session restart.
+Next: include this fix in the next review deployment, then verify the visible tile
+and actual activation in the compositor. Gate 6.98 remains partial; UI redesign
+is explicitly deferred by owner. Same branch, no push/merge/closure.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload required after
+context shifts along with authoritative project files and gate.
+
 # Functional native Applications checkpoint
 
 Owner assigned backend tests to the agent and authorized the next UI stage.
