@@ -90,3 +90,21 @@ privilege finalization; trusted-startup mounts before finalization and the later
 application reads it with zero effective capabilities. Root-blocked clients also
 retain NoNewPrivs=1. Failures and commands have bounded timeouts. This tests portal
 startup, not arbitrary FUSE drivers or a completed capability implementation.
+
+## Direct home access without a portal
+
+Disposable VM only, with UID 1000 named outpost. Build/stage the portal probe and
+signed fixture as above. Stage `check-direct-home.py` root-owned at
+`/opt/outpost-flatpak-proof/check-direct-home.py`. The fixture installation must
+be at `/opt/outpost-flatpak-proof/installation`, owned by outpost. In the fresh
+VM create `/home/outpost/host-only.txt` containing exactly `host sentinel\n`.
+Then run:
+
+```sh
+sudo python3 hdae/gates-todo/6.98-flatpak-application-management/tools/check-direct-workspaces.py
+```
+
+Expected: eight home-I/O PASS lines, eight Workspace PASS lines and four
+profile/restart PASS lines. No bus, document portal or FUSE device is started.
+The runner's `direct-home` mode finalizes root-blocked application privileges
+before invoking Flatpak. See [results and limits](../evidence/direct-home.md).

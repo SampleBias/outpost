@@ -1,3 +1,20 @@
+# Flatpak direct-home experiment passed
+
+Owner authorized testing explicit home access without the document portal.
+Both Sandboxed and Ephemeral profiles passed with root blocked: real Flatpak
+file I/O works, the unshared host home remains hidden, and recreated homes are
+clean. No portal, session bus or FUSE device was exposed. Two concurrent
+Workspaces per profile and two recreation attempts passed in each of two runs.
+See [evidence](gates-todo/6.98-flatpak-application-management/evidence/direct-home.md).
+
+Only gate test tools and evidence changed. B remains partial; no production
+portal policy change or universal compatibility claim. Next: representative
+real-app/file-dialog compatibility under this setup, before choosing production
+integration. Existing privileged Workspace creation remains unchanged.
+Review VM 2222 was not modified. No deployment, push or merge.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload the skill,
+reference and project checkpoint after context shifts. Same branch retained.
+
 # Flatpak FUSE confirmation complete; host-boundary detour stopped
 
 Owner clarified that the owning host user is trusted with Workspace access.

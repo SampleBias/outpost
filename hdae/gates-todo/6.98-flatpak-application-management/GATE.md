@@ -88,6 +88,7 @@ this gate covers local enforcement of organization-provided configuration.
 - [x] Prove scoped document-portal startup and functional grants in isolated profiles.
 - [x] Remove the incorrect host-to-Workspace confidentiality blocker after owner clarification.
 - [x] Confirm FUSE device-only failure and trusted-startup success in both isolated profiles.
+- [x] Test explicit home grants without a document portal under root-blocked execution.
 - [ ] Wire the approved default-on FUSE capability through policy, setup and native controls.
 - [ ] B: integration proof and owner review (AC1–AC5, AC8).
 - [ ] C: package/bootstrap and app discovery (AC1, AC2, AC8).
@@ -235,3 +236,10 @@ separate isolated Workspaces do not implicitly share writable data or grants.
 imply root permission. The device-only path is insufficient; trusted startup is
 verified for the document portal. General application-requested FUSE mounts are
 not yet implemented or proven by that portal-specific result.
+
+## Direct-home experiment
+Owner authorized testing direct home access without the document portal.
+[Results](evidence/direct-home.md) pass for a real Flatpak fixture in both
+isolated profiles, including no-grant denial, host-home exclusion and recreation.
+Production behavior is unchanged. This is not blanket GUI compatibility or B
+acceptance; next evidence is representative applications and file-dialog behavior.

@@ -67,7 +67,15 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     }
     let workspace: u32 = args.get(2).ok_or("workspace required")?.parse()?;
     let mode = args.get(3).map(String::as_str).unwrap_or("documents");
-    if !["documents", "device-only", "disabled", "trusted-startup"].contains(&mode) {
+    if ![
+        "documents",
+        "device-only",
+        "disabled",
+        "trusted-startup",
+        "direct-home",
+    ]
+    .contains(&mode)
+    {
         return Err("unknown probe mode".into());
     }
     let root = args.get(4).map(String::as_str).unwrap_or("blocked");
@@ -89,6 +97,33 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         return Ok(());
     }
     eprintln!("probe: PID namespace ready");
+    if mode == "direct-home" {
+        let mut test = Command::new("/usr/bin/python3");
+        test.env_clear()
+            .env("PATH", "/usr/bin:/bin")
+            .env("HOME", "/home/outpost")
+            .env("XDG_RUNTIME_DIR", "/run/user/1000")
+            .env(
+                "DBUS_SESSION_BUS_ADDRESS",
+                "unix:path=/run/user/1000/no-bus",
+            )
+            .env(
+                "FLATPAK_USER_DIR",
+                "/opt/outpost-flatpak-proof/installation",
+            )
+            .args([
+                "/opt/outpost-flatpak-proof/check-direct-home.py",
+                &workspace.to_string(),
+            ]);
+        unsafe {
+            test.pre_exec(move || finalize_privileges(plan));
+        }
+        if !test.status()?.success() {
+            return Err("direct home checks failed".into());
+        }
+        return Ok(());
+    }
+
     fs::create_dir_all("/run/user/1000/portal-proof")?;
     fs::create_dir_all("/home/outpost/.local/share")?;
     for path in [
