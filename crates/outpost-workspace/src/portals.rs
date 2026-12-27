@@ -3,6 +3,8 @@
 use crate::isolation::IsolationPlan;
 use std::{io, process::Command};
 
+pub const PRIVATE_FLATPAK_DIR: &str = "/run/outpost/flatpak";
+
 pub const SERVICE_PIDS_ENV: &str = "OUTPOST_WORKSPACE_PORTAL_PIDS";
 
 pub fn parse_service_pids(value: &str) -> io::Result<Vec<u32>> {
@@ -222,6 +224,9 @@ mod linux {
                 .env("GSETTINGS_BACKEND", "keyfile")
                 .stdin(Stdio::null())
                 .stdout(Stdio::null());
+            if Path::new(PRIVATE_FLATPAK_DIR).is_dir() {
+                command.env("FLATPAK_USER_DIR", PRIVATE_FLATPAK_DIR);
+            }
             if let Some(address) = &self.system_bus_address {
                 command.env("DBUS_SYSTEM_BUS_ADDRESS", address);
             }

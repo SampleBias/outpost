@@ -984,6 +984,9 @@ mod linux {
             libc::MS_NOSUID | libc::MS_NODEV,
             Some(OsStr::new(&options)),
         )?;
+        if plan.private_writable_paths {
+            stage_flatpak_installation(path)?;
+        }
         if let Some(display) = env::var_os("OUTPOST_WAYLAND_DISPLAY") {
             let runtime = invoking_runtime_dir();
             let source = runtime.join(&display);
@@ -996,6 +999,37 @@ mod linux {
             }
         }
         Ok(())
+    }
+
+    fn stage_flatpak_installation(runtime: &Path) -> io::Result<()> {
+        let source = env::var_os("FLATPAK_USER_DIR")
+            .map(PathBuf::from)
+            .or_else(|| env::var_os("XDG_DATA_HOME").map(|p| PathBuf::from(p).join("flatpak")))
+            .or_else(|| env::var_os("HOME").map(|p| PathBuf::from(p).join(".local/share/flatpak")))
+            .ok_or_else(|| io::Error::other("Flatpak installation home is absent"))?;
+        if !source.is_absolute() {
+            return Err(io::Error::other(
+                "Flatpak installation path must be absolute",
+            ));
+        }
+        if !source.try_exists()? {
+            return Ok(());
+        }
+        let target = runtime.join("flatpak");
+        fs::create_dir(&target)?;
+        mount(
+            Some(source.as_os_str()),
+            &target,
+            None,
+            libc::MS_BIND | libc::MS_REC,
+            None,
+        )?;
+        // Share package availability, never writable host installation state.
+        apply_mount_attributes(
+            &target,
+            MOUNT_ATTR_RDONLY | MOUNT_ATTR_NOSUID | MOUNT_ATTR_NODEV,
+            0,
+        )
     }
 
     fn link_private_wayland_socket() -> io::Result<()> {

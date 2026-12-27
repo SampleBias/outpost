@@ -11,7 +11,7 @@ use outpost_workspace::{
     },
     network::NetworkLease,
     owned_fd_from_argument,
-    portals::{PortalSession, SERVICE_PIDS_ENV},
+    portals::{PRIVATE_FLATPAK_DIR, PortalSession, SERVICE_PIDS_ENV},
 };
 
 fn main() {
@@ -83,6 +83,13 @@ fn run() -> Result<Option<i32>, Box<dyn std::error::Error>> {
     }
     if let Some(system_bus_proxy) = system_bus_proxy.as_ref() {
         command.env("DBUS_SYSTEM_BUS_ADDRESS", system_bus_proxy.address());
+    }
+    if plan.private_writable_paths {
+        // Never retain a host-user installation path inside a private home.
+        command.env_remove("FLATPAK_USER_DIR");
+        if std::path::Path::new(PRIVATE_FLATPAK_DIR).is_dir() {
+            command.env("FLATPAK_USER_DIR", PRIVATE_FLATPAK_DIR);
+        }
     }
     if let Some(portals) = portals.as_ref() {
         portals.configure(&mut command);

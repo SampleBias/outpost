@@ -170,6 +170,19 @@ try:
         for line in log.splitlines():
             if 'Failed to register file:' in line:
                 print(line, flush=True)
+    if mode == 45:
+        store = Path(os.environ['FLATPAK_USER_DIR'])
+        assert str(store) == '/run/outpost/flatpak'
+        try:
+            (store/'unexpected-write').write_text('forbidden')
+        except OSError as error:
+            import errno
+            assert error.errno == errno.EROFS, error
+        else:
+            raise AssertionError('host Flatpak installation is writable')
+        assert (store/'.outpost-host-store-marker').read_text() == 'host installation only'
+        assert not (home/'.local/share/flatpak/.outpost-host-store-marker').exists()
+        print('PASS account installation staged read-only; application home stays private', flush=True)
     check_document_state()
     print('PASS constraints: root blocked, no FUSE device; document service ' + ('prepared by trusted startup' if mode in (44, 45) else 'absent'), flush=True)
 finally:

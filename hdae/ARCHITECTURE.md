@@ -416,3 +416,10 @@ before applications start. A sealed private bus configuration disables implicit
 service activation. Accessibility starts before GTK. The existing supervisor owns
 service teardown and closes the domain on a required service exit. Ephemeral
 preserves the staged runtime mounts across its root overlay.
+
+Private Workspace startup stages the account Flatpak installation read-only,
+nosuid and nodev before hiding the host home. Services and applications receive
+that staged installation path; writable application data stays in the private
+home. This shares package availability, not an installation-management service.
+The normal host user remains the installation owner; inventory, transaction and
+launch UI integration still belongs to the open Flatpak gate.

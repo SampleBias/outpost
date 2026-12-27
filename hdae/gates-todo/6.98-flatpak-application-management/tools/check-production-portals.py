@@ -10,8 +10,9 @@ import time
 assert os.geteuid() == 0
 root = Path('/opt/outpost-flatpak-proof')
 base = dict(os.environ, HOME='/home/outpost', XDG_RUNTIME_DIR='/run/user/1000',
-            OUTPOST_WAYLAND_DISPLAY='portal-production',
-            FLATPAK_USER_DIR=str(root/'installation'))
+            OUTPOST_WAYLAND_DISPLAY='portal-production')
+base.pop('FLATPAK_USER_DIR', None)
+base.pop('XDG_DATA_HOME', None)
 
 def credentials():
     os.setgroups([1000]); os.setresgid(1000, 0, 0); os.setresuid(1000, 0, 0)
@@ -67,6 +68,9 @@ print('PASS production FUSE denial: no device/document mount; private bus; root 
 for name in ('check-gui', 'check-denial'):
     (root/name).chmod(0o755)
 
+store_marker = Path('/home/outpost/.local/share/flatpak/.outpost-host-store-marker')
+assert not store_marker.exists()
+store_marker.write_text('host installation only')
 weston_log = (root/'weston.log').open('w')
 weston = sp.Popen(['weston', '--backend=headless', '--renderer=pixman',
                    '--socket=portal-production', '--idle-time=0'],
@@ -82,6 +86,17 @@ try:
         finish(*start(profile, 'check-gui'))
         print('CASE capability denial', profile, flush=True)
         finish(*start(profile, 'check-denial', True))
+        print('CASE normal shutdown', profile, flush=True)
+        p, control, ready = start(profile, 'supervisor')
+        ready.settimeout(15)
+        if ready.recv(64) != b'ready\n':
+            finish(p, control, ready)
+            raise AssertionError('supervisor readiness absent')
+        children = descendants(p.pid)
+        control.send(b'v2 shutdown')
+        finish(p, control, ready)
+        assert all(not Path(f'/proc/{pid}').exists() for pid in children)
+        print('PASS normal shutdown removes every scoped service', flush=True)
         print('CASE supervised service failure', profile, flush=True)
         p, control, ready = start(profile, 'supervisor')
         ready.settimeout(15)
@@ -110,3 +125,4 @@ finally:
     try: weston.wait(timeout=5)
     except sp.TimeoutExpired: weston.kill(); weston.wait()
     weston_log.close()
+    store_marker.unlink(missing_ok=True)

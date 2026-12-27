@@ -41,3 +41,21 @@ Portal diagnostics also note unavailable optional host services and missing
 normal-home Flatpak metadata. Verified file contents establish these two file
 workflows only. Audio, URI, notifications, ScreenCast and full Firefox sandbox
 qualification remain open; neither full checkpoint B nor turnkey acceptance passes.
+
+## Account-installation follow-up
+
+The production launcher now stages the existing per-user Flatpak installation
+read-only under its private runtime before hiding the host home. It honors the
+standard FLATPAK_USER_DIR / XDG_DATA_HOME / HOME lookup, and gives services and
+apps the staged path. Package mutations stay outside the isolated domain.
+No package installation or catalog worker is implemented by this mapping.
+
+The final matrix uses the normal /home/outpost/.local/share/flatpak installation,
+not the earlier /opt fixture location. Both profiles pass Open/Save again, writes
+to the shared installation return EROFS, and a marker in that installation is
+absent from the private home. Normal shutdown and bus-crash shutdown each remove
+all captured descendants in both profiles; denial and missing-executable tests
+remain passing. See [final output](production-payload.log). The earlier missing
+normal-home Flatpak metadata warnings are resolved. Compositor and GTK shell
+cargo check --locked also pass on Rocky. Native management UI, other integration
+workflows and clean-RPM acceptance remain unimplemented/unqualified as above.

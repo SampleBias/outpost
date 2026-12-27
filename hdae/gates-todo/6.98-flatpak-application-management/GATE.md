@@ -280,3 +280,10 @@ the default-on capability; sealed admin denial remains authoritative. Linux test
 strict Clippy, portable tests and rpm-check pass. This completes the portal lifecycle
 commit, not B/C/D: shared payload staging, native manager, other portal workflows
 and clean-install acceptance remain. No review VM deployment or publication.
+
+The account-installation follow-up maps shared package availability read-only
+before private homes are mounted, and propagates that path to services/apps.
+Actual normal-home GNOME Text Editor Open/Save and EROFS/private-marker checks
+pass in both profiles. Normal shutdown removes all services, as does crash
+cleanup. Compositor and GTK shell checks pass. Native catalog/transaction work
+and the rest of B/D are still pending. First production commit: e3ba1fd.
