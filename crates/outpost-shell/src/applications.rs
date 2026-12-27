@@ -197,6 +197,7 @@ struct State {
     navigation: Box_,
     category_only: Cell<bool>,
     reverse_sort: Cell<bool>,
+    reveal_category: Cell<bool>,
     stack: gtk::Stack,
     search: gtk::SearchEntry,
     status: Label,
@@ -265,6 +266,7 @@ impl Manager {
             navigation: nav.clone(),
             category_only: Cell::new(false),
             reverse_sort: Cell::new(false),
+            reveal_category: Cell::new(false),
             stack,
             search: search.clone(),
             status,
@@ -574,6 +576,7 @@ impl State {
                     tile.connect_clicked(move |_| {
                         *s.category.borrow_mut() = cat.clone();
                         s.category_only.set(false);
+                        s.reveal_category.set(true);
                         s.limit.set(48);
                         s.render();
                     });
@@ -653,6 +656,18 @@ impl State {
             h.append(&b);
         }
         self.content.append(&h);
+        if self.reveal_category.replace(false) {
+            let adjustment = self.scroll.vadjustment();
+            // Wait for the expanded list to be allocated so GTK knows its new
+            // scroll range. An idle callback can run before that layout pass.
+            h.add_tick_callback(move |heading, _| {
+                if heading.height() == 0 {
+                    return glib::ControlFlow::Continue;
+                }
+                adjustment.set_value(f64::from(heading.allocation().y()));
+                glib::ControlFlow::Break
+            });
+        }
     }
     fn add_results(self: &Rc<Self>, apps: &[App]) {
         self.content.append(&label(
@@ -1223,7 +1238,7 @@ mod tests {
         let search = gtk::SearchEntry::new();
         let manager = Manager::new(901, &search);
         let s = &manager.0;
-        let apps: Vec<App> = (0..150)
+        let apps: Vec<App> = (0..180)
             .map(|i| App {
                 scope: "user".into(),
                 reference: format!("app/org.example.App{i}/aarch64/stable"),
@@ -1231,7 +1246,14 @@ mod tests {
                 name: format!("Application {i:03}"),
                 summary: "Fixture for native layout verification".into(),
                 installed: false,
-                categories: if i % 2 == 0 { "Game" } else { "Graphics" }.into(),
+                categories: if i >= 150 {
+                    "Utility"
+                } else if i % 2 == 0 {
+                    "Game"
+                } else {
+                    "Graphics"
+                }
+                .into(),
                 icon: String::new(),
                 description: "Description from catalog metadata".into(),
                 screenshots: String::new(),
@@ -1321,7 +1343,33 @@ mod tests {
             })
             .unwrap();
         collapse.emit_clicked();
+        settle();
         assert!(app_names().is_empty());
+        // A category in the last row must bring its results above the fold.
+        let adjustment = s.scroll.vadjustment();
+        adjustment.set_value(adjustment.upper() - adjustment.page_size());
+        let utilities = descendants(s.content.upcast_ref())
+            .into_iter()
+            .find_map(|w| {
+                w.downcast::<Button>()
+                    .ok()
+                    .filter(|b| b.tooltip_text().as_deref() == Some("Browse Utilities"))
+            })
+            .unwrap();
+        utilities.emit_clicked();
+        settle();
+        assert_eq!(app_names().len(), 30);
+        let heading = descendants(s.content.upcast_ref())
+            .into_iter()
+            .find(|w| w.has_css_class("outpost-category-heading"))
+            .unwrap();
+        let y = f64::from(heading.allocation().y()) - adjustment.value();
+        assert!(
+            y >= -1.0 && y + 140.0 < adjustment.page_size(),
+            "expanded heading and first apps must be visible, y={y}, viewport={}",
+            adjustment.page_size()
+        );
+        capture(&window, "utilities");
         // Consent is concise, retains complete details, and sends only explicit acceptance.
         let (tx, rx) = mpsc::channel();
         *s.transaction_control.borrow_mut() = Some(tx);

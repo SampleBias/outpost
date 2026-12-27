@@ -1,3 +1,16 @@
+# Category visibility correction ready for deployment
+
+Owner reported Utilities appeared unresponsive. Category results were appended
+below its last tile row without bringing them into view. The existing native
+scroll path now reveals the result heading after layout on explicit category
+selection. A last-row viewport regression and both native GTK journeys pass;
+62 portable shell tests and strict Clippy pass. Next: signed correction and
+standard review VM deployment. Existing configurations/apps remain intact.
+
+Gate 6.98 stays open for owner UI review and remaining B/D criteria. Same branch.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload full skill,
+reference and authoritative checkpoint after context shifts.
+
 # Applications refinement deployed for owner review
 
 Owner-approved quieter category browsing, separate navigation/filter hierarchy,

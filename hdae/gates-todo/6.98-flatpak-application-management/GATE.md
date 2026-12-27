@@ -447,3 +447,13 @@ on review VM 2222. [Refinement evidence](evidence/storefront-refinement.md) reco
 passing native/portable checks, real confirmation rejection with unchanged app
 inventory, RPM integrity and running greeter identity. Configuration retained;
 VM left at login for owner UI/UX review. Gate remains partial/open; no publication.
+
+
+## Category result visibility correction
+Owner reported clicking Utilities appeared ineffective. The expanded apps could
+remain outside the viewport below the last tile row. An explicit category click
+now brings its results heading into view after GTK allocates the new scroll
+range. Search/sort do not force this movement. A native last-row viewport
+regression reproduces hidden results and passes with the correction, alongside
+the existing two GTK journeys, 62 portable tests and strict Clippy. Deploy through
+the existing review workflow, then return to owner review; no gate closure.
