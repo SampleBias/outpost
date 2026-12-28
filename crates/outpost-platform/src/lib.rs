@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+pub mod flatpak;
 pub mod idle;
 pub mod shortcuts;
 
@@ -734,6 +735,7 @@ impl NetworkAccess {
 pub enum WorkspaceCapability {
     AccountManagement,
     Camera,
+    Fuse,
     Keybindings,
     Microphone,
     NetworkConfiguration,
@@ -752,9 +754,10 @@ pub enum WorkspaceCapability {
 }
 
 impl WorkspaceCapability {
-    pub const ALL: [Self; 17] = [
+    pub const ALL: [Self; 18] = [
         Self::AccountManagement,
         Self::Camera,
+        Self::Fuse,
         Self::Keybindings,
         Self::Microphone,
         Self::NetworkConfiguration,
@@ -776,6 +779,7 @@ impl WorkspaceCapability {
         match value {
             "account-management" => Some(Self::AccountManagement),
             "camera" => Some(Self::Camera),
+            "fuse" => Some(Self::Fuse),
             "keybindings" => Some(Self::Keybindings),
             "microphone" => Some(Self::Microphone),
             "network-configuration" => Some(Self::NetworkConfiguration),
@@ -799,6 +803,7 @@ impl WorkspaceCapability {
         match self {
             Self::AccountManagement => "account-management",
             Self::Camera => "camera",
+            Self::Fuse => "fuse",
             Self::Keybindings => "keybindings",
             Self::Microphone => "microphone",
             Self::NetworkConfiguration => "network-configuration",
@@ -831,6 +836,10 @@ pub const fn workspace_os_capability_control(
         WorkspaceCapability::Camera => Some((
             "Camera devices",
             "Expose video device nodes to this Workspace.",
+        )),
+        WorkspaceCapability::Fuse => Some((
+            "Allow FUSE mounts",
+            "Enable Workspace-managed document mounts for application file dialogs. Does not grant root access or arbitrary mount authority.",
         )),
         WorkspaceCapability::Microphone => Some((
             "Audio devices and services",
@@ -1939,6 +1948,46 @@ mod tests {
         assert_eq!(
             WorkspacePolicy::parse(effective.canonical()).unwrap(),
             effective
+        );
+    }
+
+    #[test]
+    fn fuse_defaults_on_but_explicit_workspace_and_admin_denials_survive_roundtrip() {
+        let requested = WorkspacePolicy::new(WorkspaceId::new(1).unwrap());
+        assert!(MachinePolicy::default().capability_allowed(WorkspaceCapability::Fuse));
+        assert!(
+            requested
+                .clone()
+                .seal()
+                .unwrap()
+                .capability_allowed(WorkspaceCapability::Fuse)
+        );
+        let denied = requested
+            .clone()
+            .with_capability_disabled(WorkspaceCapability::Fuse)
+            .seal()
+            .unwrap();
+        assert!(
+            !WorkspacePolicy::parse(denied.canonical())
+                .unwrap()
+                .capability_allowed(WorkspaceCapability::Fuse)
+        );
+        let mut admin = MachinePolicy::default();
+        admin
+            .allowed_capabilities
+            .remove(&WorkspaceCapability::Fuse);
+        let admin = MachinePolicy::parse(&admin.canonical()).unwrap();
+        assert_eq!(
+            admin.capability_source(&requested, WorkspaceCapability::Fuse),
+            CapabilityRestrictionSource::Administrator
+        );
+        assert!(
+            !admin
+                .restrict(requested)
+                .unwrap()
+                .seal()
+                .unwrap()
+                .capability_allowed(WorkspaceCapability::Fuse)
         );
     }
 
