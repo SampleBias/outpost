@@ -3369,7 +3369,9 @@ fn settings_panel_for(workspace: usize, system: bool) -> (GtkBox, SettingsSelect
     let focus = env::var("OUTPOST_FOCUS").unwrap_or_else(|_| "pointer".to_owned());
     let placement = env::var("OUTPOST_PLACEMENT").unwrap_or_else(|_| "efficient".to_owned());
 
-    let detail_adjustment = gtk::Adjustment::new(0.0, 0.0, 0.0, 10.0, 100.0, 100.0);
+    // The viewport fills in the range and page size. GTK 4.20 and later refuse to create
+    // an adjustment whose page is larger than its range.
+    let detail_adjustment = gtk::Adjustment::new(0.0, 0.0, 0.0, 10.0, 100.0, 0.0);
     let stack = gtk::Stack::new();
     stack.set_vhomogeneous(false);
     stack.set_hhomogeneous(false);
