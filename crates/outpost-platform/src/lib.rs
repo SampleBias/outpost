@@ -657,6 +657,13 @@ fn discover_selinux_from(
         }
         Err(error) => return Err(error),
     };
+    let process_context = std::fs::read_to_string(context_path)?;
+    let process_context = process_context.trim().trim_end_matches('\0').trim_end();
+    // Until a policy is loaded, the kernel gives every process this label and
+    // allows everything.
+    if !enforcing && process_context == "kernel" {
+        return Ok(SelinuxState::disabled());
+    }
     let config = std::fs::read_to_string(config_path)?;
     let policy_name = config.lines().find_map(|line| {
         let line = line.trim();
@@ -666,8 +673,6 @@ fn discover_selinux_from(
             .filter(|(key, _)| key.trim() == "SELINUXTYPE")
             .and_then(|(_, value)| parse_policy_name(value.trim()).ok().flatten())
     });
-    let process_context = std::fs::read_to_string(context_path)?;
-    let process_context = process_context.trim().trim_end_matches('\0').trim_end();
     if policy_name.is_none()
         || process_context.is_empty()
         || process_context.len() > 1024
@@ -2202,6 +2207,22 @@ mod tests {
             permissive.satisfies(&required),
             Err(ContractError::SelinuxRequirementNotMet)
         );
+
+        // No policy was ever loaded: a distribution without SELinux.
+        std::fs::remove_file(&config).unwrap();
+        assert!(discover_selinux_from(&enforce, &config, &context).is_err());
+        std::fs::write(&context, "kernel\0").unwrap();
+        let unused = discover_selinux_from(&enforce, &config, &context).unwrap();
+        assert_eq!(unused, SelinuxState::disabled());
+        assert!(unused.satisfies(&required).is_err());
+        std::fs::write(&config, "SELINUX=permissive\nSELINUXTYPE=mls\n").unwrap();
+        assert_eq!(
+            discover_selinux_from(&enforce, &config, &context).unwrap(),
+            SelinuxState::disabled()
+        );
+        std::fs::remove_file(&config).unwrap();
+        std::fs::write(&enforce, "1\n").unwrap();
+        assert!(discover_selinux_from(&enforce, &config, &context).is_err());
         std::fs::remove_dir_all(root).unwrap();
     }
 
