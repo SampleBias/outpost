@@ -1,3 +1,23 @@
+# LTris2 title-only window investigation
+
+Owner reports LTris2 shows only its small title bar. VM 2222 has
+net.sourceforge.lgames.LTris 2.0.4 (runtime 26.08); game PID 2134042 is alive.
+It loads SDL2 compatibility plus SDL3, EGL/Mesa and libdecor GTK. Current app
+stdout/stderr are /dev/null; no launch error is present in recent journal.
+The owning compositor is PID 1402893, Workspace display wayland-14. No root
+cause or production fix is established yet.
+
+A temporary user desktop entry `outpost-ltris-diagnostic.desktop` launches
+`/home/outpost/ltris-diagnostic.sh` through the normal Workspace launcher. It
+runs a diagnostic copy with WAYLAND_DEBUG=client and dummy audio for 12 seconds,
+logging to `/home/outpost/ltris-diagnostic.log`. The SSH control request was
+correctly rejected as unattributed; do not bypass that boundary. Native computer
+controls cannot see the QEMU app. Next: owner opens LTris diagnostic once from
+Applications; then inspect trace and remove the temporary desktop entry/script.
+Original game remains untouched. No source change or deployment for this report.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload on context shift.
+Gate 6.98 remains open, same branch, no push/merge/closure.
+
 # Category visibility correction deployed
 
 Utilities expanded outside the viewport. Explicit category selection now brings
