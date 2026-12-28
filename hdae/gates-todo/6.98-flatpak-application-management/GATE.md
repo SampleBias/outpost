@@ -475,3 +475,9 @@ modal/lock/Overview handling. No Flatpak override, upstream patch or isolation
 change. Planned signed commits: correction with window-state regressions;
 Linux validation and standard review-VM deployment evidence. Owner visual review
 remains required. See [current evidence](evidence/ltris-fullscreen.md).
+
+
+Fullscreen correction 0c182e3 is deployed and package/running-binary identity
+verified on review VM 2222. Focused Linux tests and strict Clippy pass after the
+owner-authorized VM recovery. See the linked fullscreen evidence. Next: owner
+opens normal LTris2 after login. Visual acceptance and gate closure remain open.

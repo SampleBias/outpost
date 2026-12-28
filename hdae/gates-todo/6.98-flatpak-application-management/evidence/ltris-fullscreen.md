@@ -26,3 +26,23 @@ Validation so far:
 A VM restart requires owner confirmation because open applications may contain
 unsaved work. After recovery inspect the test log, run only the affected
 compositor tests serially with bounded time/resources, then build/deploy normally.
+
+
+## Recovery and review deployment
+
+Owner authorized restarting the unresponsive VM and updating it. After reset,
+the interrupted log contained compilation only, with no test results. Final
+bounded runs using one compiler job and temporary 1 GiB swap passed:
+- fullscreen configure regression: 1 passed;
+- existing fixed-size window regressions: 3 passed;
+- decoration subsurface input regression: 1 passed;
+- strict compositor Clippy: passed.
+
+Standard `make qemu-redeploy` built, verified and installed
+`outpost-0.1.0-0.1.git0c182e3530ef.el10.aarch64` and restarted OLM. Package
+integrity passes; running compositor and greeter match installed binaries.
+Diagnostic launcher/scripts and temporary swap/job macro were removed.
+Matching RPMs, original/comparison traces and validation/deployment logs are in
+`.cache/outpost-rpm/ltris-fullscreen/`. Owner's screenshot during the build was
+still running the previous version. Actual game rendering on the corrected
+Outpost session awaits owner verification; no visual acceptance is claimed.

@@ -1,3 +1,23 @@
+# LTris fullscreen correction deployed
+
+Owner authorized the VM restart and update. Review VM 2222 recovered after an
+authorized QEMU reset. The interrupted log stopped at compiler output, before
+any test results; its failure cause remains unknown. With one compiler job and
+temporary swap, the final native fullscreen configure regression, three existing
+fixed-size regressions, decoration input regression and strict compositor Clippy
+pass. The 26 core runtime tests passed locally.
+
+Standard make qemu-redeploy installed
+outpost-0.1.0-0.1.git0c182e3530ef.el10.aarch64. Package integrity passes; OLM is
+active; running greeter and compositor hashes match installed executables.
+The owner's latest title-only screenshot arrived during compilation, before
+this package was installed. Next: owner logs in and opens regular LTris2 to
+verify game rendering and fullscreen/windowed return. Visual success is pending.
+Temporary diagnostic launcher/scripts, build swap and RPM job macro removed.
+Matching RPMs and logs retained in .cache/outpost-rpm/ltris-fullscreen/.
+Gate 6.98 stays open on hdae/flatpak-application-management. No push/merge/closure.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload after context shift.
+
 # LTris fullscreen correction awaiting VM recovery
 
 Owner authorized fixing the LTris title-only bug. Correction is implemented on
