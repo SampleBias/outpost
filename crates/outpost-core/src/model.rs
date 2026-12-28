@@ -56,6 +56,7 @@ struct Window {
     restore: Option<Rect>,
     placement: FloatingPlacement,
     minimized: bool,
+    fullscreen: bool,
 }
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
@@ -291,6 +292,7 @@ impl Workspace {
                 restore: None,
                 placement: FloatingPlacement::Normal,
                 minimized: false,
+                fullscreen: false,
             },
         );
         self.stack.push(id);
@@ -385,6 +387,29 @@ impl Workspace {
 
     pub fn floating_placement(&self, id: WindowId) -> Option<FloatingPlacement> {
         self.windows.get(&id).map(|window| window.placement)
+    }
+
+    /// Fullscreen uses the same scene geometry while retaining the underlying
+    /// floating placement and tile tree for restoration.
+    pub fn is_fullscreen(&self, id: WindowId) -> bool {
+        self.windows
+            .get(&id)
+            .is_some_and(|window| window.fullscreen)
+    }
+
+    pub fn set_fullscreen(&mut self, id: WindowId, fullscreen: bool) -> Result<(), WorkspaceError> {
+        let window = self
+            .windows
+            .get_mut(&id)
+            .ok_or(WorkspaceError::UnknownWindow)?;
+        if window.fullscreen != fullscreen {
+            window.fullscreen = fullscreen;
+            if fullscreen {
+                self.raise(id);
+            }
+            self.bump();
+        }
+        Ok(())
     }
 
     pub fn is_minimized(&self, id: WindowId) -> Option<bool> {
@@ -551,6 +576,9 @@ impl Workspace {
     pub fn window_geometry(&self, id: WindowId) -> Option<Rect> {
         if self.windows.get(&id)?.minimized {
             return (self.preview == Some(id)).then(|| self.windows[&id].floating);
+        }
+        if self.is_fullscreen(id) {
+            return Some(self.output);
         }
         match self.layout_mode {
             LayoutMode::Tiled => self

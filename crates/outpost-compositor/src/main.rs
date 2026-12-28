@@ -111,7 +111,9 @@ use smithay::{
         wayland_server::{
             Client, Display, DisplayHandle, Resource,
             backend::{ClientData, ClientId, DisconnectReason},
-            protocol::{wl_buffer, wl_data_source::WlDataSource, wl_seat, wl_surface::WlSurface},
+            protocol::{
+                wl_buffer, wl_data_source::WlDataSource, wl_output, wl_seat, wl_surface::WlSurface,
+            },
         },
     },
     utils::{
@@ -1981,6 +1983,55 @@ fn default_floating_rect(work_area: CoreRect) -> CoreRect {
     )
 }
 
+fn configure_client_window(
+    state: &mut smithay::wayland::shell::xdg::ToplevelState,
+    geometry: CoreRect,
+    placement: FloatingPlacement,
+    fullscreen: bool,
+) {
+    state.states.set(xdg_toplevel::State::Activated);
+    for tiled in [
+        xdg_toplevel::State::TiledTop,
+        xdg_toplevel::State::TiledRight,
+        xdg_toplevel::State::TiledBottom,
+        xdg_toplevel::State::TiledLeft,
+    ] {
+        state.states.unset(tiled);
+    }
+    state.states.unset(xdg_toplevel::State::Maximized);
+    state.states.unset(xdg_toplevel::State::Fullscreen);
+    if fullscreen {
+        state.states.set(xdg_toplevel::State::Fullscreen);
+        state.size = Some((geometry.width, geometry.height).into());
+        return;
+    }
+    match placement {
+        FloatingPlacement::Maximized => {
+            state.states.set(xdg_toplevel::State::Maximized);
+        }
+        FloatingPlacement::TopLeftQuarter => {
+            state.states.set(xdg_toplevel::State::TiledTop);
+            state.states.set(xdg_toplevel::State::TiledLeft);
+        }
+        FloatingPlacement::TopRightQuarter => {
+            state.states.set(xdg_toplevel::State::TiledTop);
+            state.states.set(xdg_toplevel::State::TiledRight);
+        }
+        FloatingPlacement::LeftHalf => {
+            state.states.set(xdg_toplevel::State::TiledTop);
+            state.states.set(xdg_toplevel::State::TiledBottom);
+            state.states.set(xdg_toplevel::State::TiledLeft);
+        }
+        FloatingPlacement::RightHalf => {
+            state.states.set(xdg_toplevel::State::TiledTop);
+            state.states.set(xdg_toplevel::State::TiledRight);
+            state.states.set(xdg_toplevel::State::TiledBottom);
+        }
+        FloatingPlacement::Normal => {}
+    }
+    state.size = Some((geometry.width, geometry.height).into());
+}
+
 fn exact_toplevel_size(surface: &WlSurface) -> Option<(i32, i32)> {
     with_states(surface, |states| {
         let cached = *states.cached_state.get::<SurfaceCachedState>().current();
@@ -2509,6 +2560,7 @@ struct SurfaceRecord {
     client: ClientId,
     workspace: usize,
     role: SurfaceRole,
+    fullscreen_requested: bool,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -6151,6 +6203,8 @@ impl State {
             .expect("new Wayland window maps into its Workspace");
         self.surfaces[record_index].workspace = workspace;
         self.surfaces[record_index].role = SurfaceRole::Client(window);
+        let _ = self.workspace_models[workspace]
+            .set_fullscreen(window, self.surfaces[record_index].fullscreen_requested);
         self.configure_workspace(workspace);
         if let Some(keyboard) = self.seat.get_keyboard() {
             keyboard.set_focus(
@@ -8480,47 +8534,18 @@ impl State {
                         } else {
                             FloatingPlacement::Normal
                         };
-                        (record.toplevel.clone(), geometry, placement)
+                        (
+                            record.toplevel.clone(),
+                            geometry,
+                            placement,
+                            self.workspace_models[index].is_fullscreen(window),
+                        )
                     })
             })
             .collect::<Vec<_>>();
-        for (toplevel, geometry, placement) in configurations {
+        for (toplevel, geometry, placement, fullscreen) in configurations {
             toplevel.with_pending_state(|state| {
-                state.states.set(xdg_toplevel::State::Activated);
-                for tiled in [
-                    xdg_toplevel::State::TiledTop,
-                    xdg_toplevel::State::TiledRight,
-                    xdg_toplevel::State::TiledBottom,
-                    xdg_toplevel::State::TiledLeft,
-                ] {
-                    state.states.unset(tiled);
-                }
-                state.states.unset(xdg_toplevel::State::Maximized);
-                match placement {
-                    FloatingPlacement::Maximized => {
-                        state.states.set(xdg_toplevel::State::Maximized);
-                    }
-                    FloatingPlacement::TopLeftQuarter => {
-                        state.states.set(xdg_toplevel::State::TiledTop);
-                        state.states.set(xdg_toplevel::State::TiledLeft);
-                    }
-                    FloatingPlacement::TopRightQuarter => {
-                        state.states.set(xdg_toplevel::State::TiledTop);
-                        state.states.set(xdg_toplevel::State::TiledRight);
-                    }
-                    FloatingPlacement::LeftHalf => {
-                        state.states.set(xdg_toplevel::State::TiledTop);
-                        state.states.set(xdg_toplevel::State::TiledBottom);
-                        state.states.set(xdg_toplevel::State::TiledLeft);
-                    }
-                    FloatingPlacement::RightHalf => {
-                        state.states.set(xdg_toplevel::State::TiledTop);
-                        state.states.set(xdg_toplevel::State::TiledRight);
-                        state.states.set(xdg_toplevel::State::TiledBottom);
-                    }
-                    FloatingPlacement::Normal => {}
-                }
-                state.size = Some((geometry.width, geometry.height).into());
+                configure_client_window(state, geometry, placement, fullscreen);
             });
             toplevel.send_configure();
         }
@@ -8550,6 +8575,14 @@ impl State {
     }
 
     fn begin_move(&mut self, surface: &ToplevelSurface, serial: Serial) {
+        if self
+            .window_context(surface)
+            .is_some_and(|(workspace, window, _)| {
+                self.workspace_models[workspace].is_fullscreen(window)
+            })
+        {
+            return;
+        }
         if !self.begin_touch_interaction(surface, serial, None) {
             self.begin_pointer_move(surface, serial);
         }
@@ -8610,6 +8643,14 @@ impl State {
         serial: Serial,
         edges: xdg_toplevel::ResizeEdge,
     ) {
+        if self
+            .window_context(surface)
+            .is_some_and(|(workspace, window, _)| {
+                self.workspace_models[workspace].is_fullscreen(window)
+            })
+        {
+            return;
+        }
         if !self.begin_touch_interaction(surface, serial, Some(edges)) {
             self.begin_pointer_resize(surface, serial, edges);
         }
@@ -8780,6 +8821,24 @@ impl State {
         if let Some(preview) = self.snap_preview.take() {
             self.damage_workspace(preview.workspace, false);
         }
+    }
+
+    fn set_requested_fullscreen(&mut self, surface: &ToplevelSurface, fullscreen: bool) {
+        let Some(record) = self
+            .surfaces
+            .iter_mut()
+            .find(|record| record.surface == *surface.wl_surface())
+        else {
+            return;
+        };
+        record.fullscreen_requested = fullscreen;
+        let SurfaceRole::Client(window) = record.role else {
+            return; // Applied when the application's identity is classified.
+        };
+        let workspace = record.workspace;
+        let _ = self.workspace_models[workspace].set_fullscreen(window, fullscreen);
+        self.configure_workspace(workspace);
+        self.damage_workspace(workspace, true);
     }
 
     fn set_requested_floating_placement(
@@ -10809,6 +10868,9 @@ impl CompositorHandler for State {
                 return None;
             };
             let workspace = record.workspace;
+            if self.workspace_models[workspace].is_fullscreen(window) {
+                return None;
+            }
             let geometry = self.workspace_models[workspace].window_geometry(window)?;
             let size = exact_toplevel_size(record.toplevel.wl_surface())?;
             let normal = self.workspace_models[workspace].floating_placement(window)
@@ -10854,6 +10916,7 @@ impl XdgShellHandler for State {
             client,
             workspace: 0,
             role: SurfaceRole::Pending,
+            fullscreen_requested: false,
         });
     }
 
@@ -10889,6 +10952,18 @@ impl XdgShellHandler for State {
         edges: xdg_toplevel::ResizeEdge,
     ) {
         self.begin_resize(&surface, serial, edges);
+    }
+
+    fn fullscreen_request(
+        &mut self,
+        surface: ToplevelSurface,
+        _output: Option<wl_output::WlOutput>,
+    ) {
+        self.set_requested_fullscreen(&surface, true);
+    }
+
+    fn unfullscreen_request(&mut self, surface: ToplevelSurface) {
+        self.set_requested_fullscreen(&surface, false);
     }
 
     fn maximize_request(&mut self, surface: ToplevelSurface) {
@@ -12130,7 +12205,8 @@ where
                         (
                             &record.surface,
                             entry.geometry,
-                            Some(preview.or(focused_window) == Some(window)),
+                            (!workspace.is_fullscreen(window))
+                                .then_some(preview.or(focused_window) == Some(window)),
                             false,
                             false,
                         )
@@ -19199,4 +19275,21 @@ mod tests {
         assert!(edge[0] < rail[0] && edge[1] < rail[1] && edge[2] < rail[2]);
         assert!(edge[3] > 0.9);
     }
+}
+
+#[test]
+fn fullscreen_configure_accepts_size_and_clears_conflicting_states() {
+    let mut state = smithay::wayland::shell::xdg::ToplevelState::default();
+    let work = CoreRect::new(0, 0, 1280, 744);
+    let output = CoreRect::new(0, 0, 1280, 800);
+    configure_client_window(&mut state, work, FloatingPlacement::LeftHalf, false);
+    configure_client_window(&mut state, output, FloatingPlacement::LeftHalf, true);
+    assert_eq!(state.size, Some((1280, 800).into()));
+    assert!(state.states.contains(xdg_toplevel::State::Fullscreen));
+    assert!(!state.states.contains(xdg_toplevel::State::TiledLeft));
+    assert!(!state.states.contains(xdg_toplevel::State::Maximized));
+    configure_client_window(&mut state, work, FloatingPlacement::Maximized, false);
+    assert!(!state.states.contains(xdg_toplevel::State::Fullscreen));
+    assert!(state.states.contains(xdg_toplevel::State::Maximized));
+    assert_eq!(state.size, Some((1280, 744).into()));
 }

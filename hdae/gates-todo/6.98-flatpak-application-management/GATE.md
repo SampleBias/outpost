@@ -464,3 +464,14 @@ Category correction 1004f87 is deployed to VM 2222 as RPM
 greeter identity pass. Last-row result visibility has native regression and
 capture evidence under `.cache/outpost-rpm/category-scroll/`. Existing user
 configuration retained. Next: owner retries Utilities after login; gate stays open.
+
+
+## LTris fullscreen compatibility correction
+Owner explicitly requested a fix after the startup trace identified a 1x1
+surface and an unhandled fullscreen request. Same-branch correction uses the
+existing Workspace model, scene/input geometry and xdg-shell configuration path.
+Fullscreen retains normal/tiled placement for restoration and remains below
+modal/lock/Overview handling. No Flatpak override, upstream patch or isolation
+change. Planned signed commits: correction with window-state regressions;
+Linux validation and standard review-VM deployment evidence. Owner visual review
+remains required. See [current evidence](evidence/ltris-fullscreen.md).

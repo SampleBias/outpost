@@ -1,3 +1,19 @@
+# LTris fullscreen correction awaiting VM recovery
+
+Owner authorized fixing the LTris title-only bug. Correction is implemented on
+hdae/flatpak-application-management using the existing model/scene/xdg path.
+26 core tests pass; initial native compositor compilation passed. The full native
+test invocation left review VM 2222 unresponsive to SSH; test outcome unknown.
+QEMU PID 4058 is running. User was asked for restart permission (pending) because
+open applications may have unsaved work. Do not force restart without the answer.
+The final configure-state regression has not run yet. No corrected deployment.
+See gates-todo/6.98-flatpak-application-management/evidence/ltris-fullscreen.md.
+Next: recover VM with owner permission, inspect /home/outpost/ltris-compositor-tests.log,
+run bounded focused tests/Clippy, build/install RPM, remove temporary diagnostic
+launcher/script, and return for owner game review. Native test target is
+/home/outpost/ltris-test-target. Active skill: .agents/skills/hdae-development/SKILL.md;
+reload after context shift. Gate 6.98 stays open; no push/merge/closure.
+
 # LTris diagnostic trace received
 
 Owner ran the temporary diagnostic successfully. VM log
