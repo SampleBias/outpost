@@ -490,3 +490,6 @@ against main with the complete existing branch, including its sleep-mode and
 first-party game fixes. This supersedes earlier no-publication checkpoints.
 The reported fullscreen defect is owner-confirmed; remaining B/C/D acceptance
 criteria are still open. No merge, release or gate closure is authorized.
+
+Delivery: [PR #33](https://github.com/gmkurtzer/outpost/pull/33) is open against
+main with the full branch and documented validation/limitations. No merge or closure.

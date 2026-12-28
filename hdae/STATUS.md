@@ -7,7 +7,8 @@ sleep-mode and first-party game fixes. No merge, release or gate closure authori
 Gate 6.98 remains partial for remaining integration, recovery, clean-install and
 human acceptance criteria. Prior recorded test and deployment evidence remains
 applicable; this delivery checkpoint changes documentation only.
-Next: push the branch, open the full-scope PR and record its URL.
+Published [PR #33](https://github.com/gmkurtzer/outpost/pull/33) against main.
+Next: owner PR review; remaining gate acceptance work stays open.
 Active skill: .agents/skills/hdae-development/SKILL.md; reload after context shift.
 
 # LTris fullscreen correction deployed
