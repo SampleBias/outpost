@@ -1,3 +1,20 @@
+# LTris diagnostic trace received
+
+Owner ran the temporary diagnostic successfully. VM log
+`/home/outpost/ltris-diagnostic.log` records continuous buffer commits, but the
+game buffers and viewport destination are 1x1. Decoration geometry is 112x38.
+The game requests fullscreen at startup; Outpost replies with a normal 912x600
+configure, then later 112x38. The compositor has no application fullscreen
+request handler. This is a concrete compatibility lead, not yet a proven cause:
+SDL/libdecor fixed-size handling and missing surface/output enter events also
+need isolated reproduction. No production fix or deployment has been made.
+Next: reproduce fullscreen versus windowed startup in an isolated compositor
+fixture before choosing the smallest correction. The owner need not repeat the
+same diagnostic. The temporary launcher initially lacked the required Icon key;
+that metadata was corrected before this successful capture. Gate 6.98 remains
+open on the same branch. Active skill: .agents/skills/hdae-development/SKILL.md;
+reload skill and authoritative checkpoint after a context shift.
+
 # LTris2 title-only window investigation
 
 Owner reports LTris2 shows only its small title bar. VM 2222 has
