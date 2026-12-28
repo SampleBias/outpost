@@ -46,3 +46,11 @@ Matching RPMs, original/comparison traces and validation/deployment logs are in
 `.cache/outpost-rpm/ltris-fullscreen/`. Owner's screenshot during the build was
 still running the previous version. Actual game rendering on the corrected
 Outpost session awaits owner verification; no visual acceptance is claimed.
+
+
+## Owner follow-up
+After deployment, the owner confirmed the fullscreen correction and requested
+its inclusion in the full Flatpak branch PR. This confirms the reported startup
+fix, not universal game compatibility or the entire fullscreen/windowed matrix.
+LTris requests fullscreen at startup; this does not establish that it can only
+run fullscreen. Gate 6.98 remains open for its wider acceptance criteria.

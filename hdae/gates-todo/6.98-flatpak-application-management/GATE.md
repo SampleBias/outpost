@@ -481,3 +481,12 @@ Fullscreen correction 0c182e3 is deployed and package/running-binary identity
 verified on review VM 2222. Focused Linux tests and strict Clippy pass after the
 owner-authorized VM recovery. See the linked fullscreen evidence. Next: owner
 opens normal LTris2 after login. Visual acceptance and gate closure remain open.
+
+
+## Full-branch PR authorization
+Owner confirmed the deployed LTris fullscreen fix and explicitly requested a PR
+for the entire Flatpak system so far. Publish hdae/flatpak-application-management
+against main with the complete existing branch, including its sleep-mode and
+first-party game fixes. This supersedes earlier no-publication checkpoints.
+The reported fullscreen defect is owner-confirmed; remaining B/C/D acceptance
+criteria are still open. No merge, release or gate closure is authorized.

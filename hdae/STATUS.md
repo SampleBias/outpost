@@ -1,3 +1,15 @@
+# Full Flatpak branch authorized for pull request
+
+Owner confirmed the deployed LTris fullscreen correction and requested a PR,
+then explicitly chose the entire Flatpak system so far. Publish the existing
+hdae/flatpak-application-management branch against main, including its existing
+sleep-mode and first-party game fixes. No merge, release or gate closure authorized.
+Gate 6.98 remains partial for remaining integration, recovery, clean-install and
+human acceptance criteria. Prior recorded test and deployment evidence remains
+applicable; this delivery checkpoint changes documentation only.
+Next: push the branch, open the full-scope PR and record its URL.
+Active skill: .agents/skills/hdae-development/SKILL.md; reload after context shift.
+
 # LTris fullscreen correction deployed
 
 Owner authorized the VM restart and update. Review VM 2222 recovered after an
